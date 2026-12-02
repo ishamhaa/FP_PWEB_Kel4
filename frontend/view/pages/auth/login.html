@@ -1,0 +1,287 @@
+<main
+  class="auth-shell min-h-screen lg:grid lg:grid-cols-[minmax(0,1.04fr)_minmax(520px,0.96fr)]"
+>
+  <section
+    class="auth-visual relative hidden min-h-screen overflow-hidden bg-hotel-950 lg:flex lg:flex-col lg:justify-between"
+  >
+    <div class="absolute inset-0 auth-photo"></div>
+    <div
+      class="absolute inset-0 bg-gradient-to-br from-hotel-950/85 via-hotel-950/45 to-hotel-950/70"
+    ></div>
+
+    <div class="relative z-10 flex items-center gap-3 px-12 pt-10 xl:px-16">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none" class="h-6 w-6">
+          <path
+            d="M5 26V13.5L16 6l11 7.5V26H5Z"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M12 26v-8h8v8M10 13h.01M16 13h.01M22 13h.01"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+      </span>
+      <span
+        class="font-display text-2xl font-extrabold tracking-tight text-white"
+        >hotelku<span class="text-emerald-300">.</span></span
+      >
+    </div>
+
+    <div class="relative z-10 max-w-2xl px-12 pb-16 xl:px-16 xl:pb-20">
+      <div
+        class="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold tracking-wide text-white/90 backdrop-blur-sm"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
+        YOUR STAY, MADE SIMPLE
+      </div>
+      <h1
+        class="font-display max-w-xl text-5xl font-semibold leading-[1.12] tracking-tight text-white xl:text-6xl"
+      >
+        Temukan nyamanmu, <span class="text-emerald-200">mulai dari sini.</span>
+      </h1>
+      <p class="mt-6 max-w-lg text-base leading-8 text-white/75 xl:text-lg">
+        Kelola pengalaman menginap dengan lebih praktis. Satu tempat untuk
+        perjalanan yang terasa lebih mudah.
+      </p>
+      <div class="mt-12 flex items-center gap-4 text-sm text-white/80">
+        <div class="flex -space-x-2">
+          <span class="avatar-dot bg-[#d7b49a]">A</span>
+          <span class="avatar-dot bg-[#a9c5b2]">N</span>
+          <span class="avatar-dot bg-[#d7c58e]">R</span>
+        </div>
+        <p>Pengalaman yang nyaman, setiap saat.</p>
+      </div>
+    </div>
+
+    <p
+      class="relative z-10 px-12 pb-8 text-xs tracking-wide text-white/55 xl:px-16"
+    >
+      © 2026 Hotelku. Made for better stays.
+    </p>
+  </section>
+
+  <section
+    class="flex min-h-screen items-center justify-center px-5 py-10 sm:px-10 lg:px-12 xl:px-20"
+  >
+    <div class="w-full max-w-[440px]">
+      <a href="/login" class="mb-12 inline-flex items-center gap-2.5 lg:hidden">
+        <span class="brand-mark brand-mark-light" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" class="h-5 w-5">
+            <path
+              d="M5 26V13.5L16 6l11 7.5V26H5Z"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M12 26v-8h8v8M10 13h.01M16 13h.01M22 13h.01"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+          </svg>
+        </span>
+        <span
+          class="font-display text-2xl font-extrabold tracking-tight text-hotel-950"
+          >hotelku<span class="text-hotel-500">.</span></span
+        >
+      </a>
+
+      <div class="mb-9">
+        <p
+          class="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-hotel-600"
+        >
+          Selamat datang kembali
+        </p>
+        <h2
+          class="font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-[2.15rem]"
+        >
+          Masuk ke akunmu
+        </h2>
+        <p class="mt-3 text-sm leading-6 text-slate-500">
+          Lanjutkan perjalanan dan kelola kebutuhan hotelmu dengan mudah.
+        </p>
+      </div>
+
+      <form action="/auth/login" method="POST" class="space-y-5">
+        <div>
+          <label
+            for="email"
+            class="mb-2 block text-sm font-semibold text-slate-700"
+            >Email</label
+          >
+          <div class="input-wrap">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              class="input-icon"
+            >
+              <path
+                d="m3.5 6.75 8.5 6 8.5-6M5.25 5.5h13.5A1.75 1.75 0 0 1 20.5 7.25v9.5a1.75 1.75 0 0 1-1.75 1.75H5.25a1.75 1.75 0 0 1-1.75-1.75v-9.5A1.75 1.75 0 0 1 5.25 5.5Z"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="nama@email.com"
+              required
+              class="auth-input"
+            />
+          </div>
+        </div>
+
+        <div>
+          <div class="mb-2 flex items-center justify-between gap-3">
+            <label
+              for="password"
+              class="block text-sm font-semibold text-slate-700"
+              >Password</label
+            >
+            <a
+              href="#"
+              class="text-xs font-semibold text-hotel-700 transition hover:text-hotel-500"
+              >Lupa password?</a
+            >
+          </div>
+          <div class="input-wrap">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+              class="input-icon"
+            >
+              <rect
+                x="4.5"
+                y="10"
+                width="15"
+                height="10.5"
+                rx="2"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <path
+                d="M8 10V7a4 4 0 1 1 8 0v3M12 14v2.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Masukkan password"
+              required
+              class="auth-input pr-12"
+              data-password-input
+            />
+            <button
+              type="button"
+              class="password-toggle"
+              aria-label="Tampilkan password"
+              aria-pressed="false"
+              data-password-toggle="password"
+            >
+              <svg
+                data-eye-open
+                viewBox="0 0 24 24"
+                fill="none"
+                class="h-5 w-5"
+              >
+                <path
+                  d="M2.75 12s3.25-6 9.25-6 9.25 6 9.25 6-3.25 6-9.25 6-9.25-6-9.25-6Z"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                />
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="2.5"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                />
+              </svg>
+              <svg
+                data-eye-closed
+                viewBox="0 0 24 24"
+                fill="none"
+                class="hidden h-5 w-5"
+              >
+                <path
+                  d="m3 3 18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c6 0 9.25 6 9.25 6a15.8 15.8 0 0 1-3.1 3.7M6.2 6.3C3.9 7.8 2.75 12 2.75 12s3.25 6 9.25 6c1.2 0 2.3-.25 3.3-.65"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center pt-0.5">
+          <label
+            class="inline-flex cursor-pointer items-center gap-2.5 text-sm text-slate-600"
+          >
+            <input
+              type="checkbox"
+              name="remember"
+              value="true"
+              class="h-4 w-4 rounded border-slate-300 accent-hotel-700 focus:ring-hotel-600"
+            />
+            Ingat saya
+          </label>
+        </div>
+
+        <button type="submit" class="primary-button group">
+          <span>Masuk</span>
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            class="h-5 w-5 transition-transform group-hover:translate-x-1"
+            aria-hidden="true"
+          >
+            <path
+              d="M4.5 12h14m-5.5-5.5L18.5 12 13 17.5"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </form>
+
+      <div class="my-7 flex items-center gap-4">
+        <span class="h-px flex-1 bg-slate-200"></span>
+        <span class="text-xs text-slate-400">atau</span>
+        <span class="h-px flex-1 bg-slate-200"></span>
+      </div>
+
+      <p class="text-center text-sm text-slate-500">
+        Belum punya akun?
+        <a
+          href="/register"
+          class="ml-1 font-bold text-hotel-700 transition hover:text-hotel-500"
+          >Daftar sekarang</a
+        >
+      </p>
+      <p class="mt-12 text-center text-[11px] leading-5 text-slate-400">
+        Dengan masuk, kamu menyetujui Syarat &amp; Ketentuan serta Kebijakan
+        Privasi Hotelku.
+      </p>
+    </div>
+  </section>
+</main>

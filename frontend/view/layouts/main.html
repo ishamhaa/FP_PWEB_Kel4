@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#102b2a" />
+    <meta
+      name="description"
+      content="Hotelku — pengalaman menginap yang lebih mudah dan nyaman."
+    />
+    <title>{{ .Title }}</title>
+
+    <!-- Tailwind Play CDN cocok untuk starter/development. Untuk production, gunakan build Tailwind. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["DM Sans", "ui-sans-serif", "system-ui", "sans-serif"],
+            },
+            colors: {
+              hotel: {
+                50: "#f1f6f3",
+                100: "#e2ede7",
+                200: "#c5dbcf",
+                300: "#9fc2ad",
+                400: "#76a88b",
+                500: "#548c6c",
+                600: "#3b7154",
+                700: "#2d5943",
+                800: "#244737",
+                900: "#1d392e",
+                950: "#102b2a",
+              },
+              sand: {
+                50: "#fbfaf7",
+                100: "#f4f0e8",
+                200: "#e9e1d3",
+              },
+            },
+            boxShadow: {
+              soft: "0 24px 70px rgba(16, 43, 42, 0.10)",
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/css/globals.css" />
+  </head>
+  <body class="min-h-screen bg-sand-50 font-sans text-slate-800 antialiased">
+    {{embed}}
+    <script src="/static/js/globals.js" defer></script>
+  </body>
+</html>
