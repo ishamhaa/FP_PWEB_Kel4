@@ -6,7 +6,7 @@
   >
     <div class="absolute inset-0 auth-photo"></div>
     <div
-      class="absolute inset-0 bg-gradient-to-br from-hotel-950/85 via-hotel-950/45 to-hotel-950/70"
+      class="absolute inset-0 bg-gradient-to-br from-hotel-950/85 via-hotel-950/75 to-hotel-950/100"
     ></div>
 
     <div class="relative z-10 flex items-center gap-3 px-12 pt-10 xl:px-16">
@@ -108,7 +108,12 @@
         </p>
       </div>
 
-      <form action="/auth/login" method="POST" class="space-y-5">
+      <form
+        action="/auth/login"
+        method="POST"
+        class="space-y-5"
+        data-login-form
+      >
         <div>
           <label
             for="email"
