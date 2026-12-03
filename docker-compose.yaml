@@ -1,0 +1,60 @@
+services:
+  # ==============================
+  # PostgreSQL Database
+  # ==============================
+  db:
+    image: postgres:17-alpine
+    container_name: hotelku-db
+    pull_policy: missing
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: ${DB_USER:-hotelku}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-hotelku_password}
+      POSTGRES_DB: ${DB_NAME:-hotelku}
+      TZ: Asia/Jakarta
+      PGTZ: Asia/Jakarta
+
+    ports:
+      - "${DB_PORT:-5432}:5432"
+
+    volumes:
+      - hotelku_postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # ==============================
+  # Hotelku Application
+  # ==============================
+  app:
+    image: hotelku-app:local
+    container_name: hotelku-app
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    environment:
+      APP_HOST: 0.0.0.0
+      DB_HOST: db
+      DB_PORT: 5432
+
+    ports:
+      - "${APP_PORT:-3000}:${APP_PORT:-3000}"
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  hotelku_postgres_data:
+    name: hotelku_postgres_data
