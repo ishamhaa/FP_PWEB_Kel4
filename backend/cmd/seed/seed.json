@@ -18,5 +18,109 @@
       "role": "user",
       "password": "User12345"
     }
+  ],
+  "categories": [
+    {
+      "name": "Standard Room",
+      "description": "Kamar standar dengan fasilitas dasar yang nyaman untuk menginap singkat atau perjalanan bisnis."
+    },
+    {
+      "name": "Deluxe Room",
+      "description": "Kamar dengan ruang lebih luas, interior lebih modern, serta fasilitas tambahan untuk kenyamanan ekstra."
+    },
+    {
+      "name": "Suite Room",
+      "description": "Unit kamar premium dengan area terpisah dan fasilitas terbaik untuk tamu yang menginginkan privasi serta kemewahan."
+    }
+  ],
+  "rooms": [
+    {
+      "room_number": 101,
+      "description": "Kamar Standard Room di lantai 1 dengan kasur queen, AC, TV, dan kamar mandi dalam.",
+      "room_status": "available",
+      "price_per_day": 350000,
+      "category_name": "Standard Room"
+    },
+    {
+      "room_number": 102,
+      "description": "Kamar Standard Room dekat area lobi dengan meja kerja ringkas dan akses Wi-Fi cepat.",
+      "room_status": "available",
+      "price_per_day": 350000,
+      "category_name": "Standard Room"
+    },
+    {
+      "room_number": 201,
+      "description": "Kamar Deluxe Room dengan ruang lebih luas, sofa santai, minibar, dan view kota.",
+      "room_status": "available",
+      "price_per_day": 550000,
+      "category_name": "Deluxe Room"
+    },
+    {
+      "room_number": 202,
+      "description": "Kamar Deluxe Room dengan interior modern, king bed, dan area duduk nyaman.",
+      "room_status": "occupied",
+      "price_per_day": 550000,
+      "category_name": "Deluxe Room"
+    },
+    {
+      "room_number": 301,
+      "description": "Suite Room luas dengan ruang tamu terpisah, bathtub, balkon, dan layanan kamar prioritas.",
+      "room_status": "available",
+      "price_per_day": 950000,
+      "category_name": "Suite Room"
+    },
+    {
+      "room_number": 302,
+      "description": "Suite Room sudut bangunan dengan pencahayaan alami maksimal, ruang makan mini, dan fasilitas lengkap.",
+      "room_status": "maintenance",
+      "price_per_day": 950000,
+      "category_name": "Suite Room"
+    }
+  ],
+  "payments": [
+    {
+      "midtrans_payment_id": null,
+      "midtrans_signature_key": null,
+      "payment_type": null,
+      "gross_amount": 700000,
+      "status": "pending",
+      "paid_at": null
+    },
+    {
+      "midtrans_payment_id": "midtrans-order-20261206-002",
+      "midtrans_signature_key": "sig-demo-002-abcdef123456",
+      "payment_type": "bank_transfer",
+      "gross_amount": 1100000,
+      "status": "settlement",
+      "paid_at": "2026-12-06T09:15:00Z"
+    }
+  ],
+  "check_ins": [
+    {
+      "name": "Budi Santoso",
+      "note": "Check-in sore, minta kamar dekat lift.",
+      "reservation_duration": 2,
+      "username": "fkhrl",
+      "room_number": 101,
+      "payment_index": 0
+    },
+    {
+      "name": "Siti Aminah",
+      "note": null,
+      "reservation_duration": 2,
+      "username": "fkhrl",
+      "room_number": 201,
+      "payment_index": 1
+    }
+  ],
+  "check_outs": [
+    {
+      "note": "Check-out tepat waktu, kondisi kamar aman.",
+      "room_number": 101
+    },
+    {
+      "note": null,
+      "room_number": 201
+    }
   ]
 }

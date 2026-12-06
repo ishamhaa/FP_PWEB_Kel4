@@ -31,7 +31,7 @@ func (r *UserRepo) FindAll(limit, page int) ([]entities.User, int64, error) {
 		return nil, 0, err
 	}
 
-	err = r.db.Order("id DESC").Limit(limit).Offset(utils.GetOffset(limit, page)).First(&users).Error
+	err = r.db.Order("id DESC").Limit(limit).Offset(utils.GetOffset(limit, page)).Find(&users).Error
 	return users, total, err
 }
 
