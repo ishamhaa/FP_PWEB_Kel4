@@ -5,6 +5,7 @@ import (
 	"log"
 	"strings"
 
+	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/configs"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models/dto"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/pkg/utils"
@@ -63,17 +64,23 @@ func Fail(ctx *fiber.Ctx, status int, msg string) error {
 
 // to send success response in JSON
 func Success[T any](ctx *fiber.Ctx, status int, msg string, data T, meta *dto.MetaRepo) error {
+	var metaResponse *dto.MetaResponse
+
+	if meta != nil {
+		metaResponse = &dto.MetaResponse{
+			Limit:     meta.Limit,
+			Page:      meta.Page,
+			TotalRow:  meta.TotalRow,
+			TotalPage: utils.CalcTotalPage(meta.TotalRow, meta.Limit),
+		}
+	}
+
 	return ctx.Status(status).JSON(dto.SuccessResponse[T]{
 		Success: true,
 		Status:  status,
 		Message: msg,
 		Data:    data,
-		Meta: &dto.MetaResponse{
-			Limit:     meta.Limit,
-			Page:      meta.Page,
-			TotalRow:  meta.TotalRow,
-			TotalPage: utils.CalcTotalPage(meta.TotalRow, meta.Limit),
-		},
+		Meta:    metaResponse,
 	})
 }
 
@@ -88,5 +95,12 @@ func handleError(ctx *fiber.Ctx, err error) error {
 	default:
 		log.Printf("internal server error: %v", err)
 		return Fail(ctx, fiber.StatusInternalServerError, "internal server error happened")
+	}
+}
+
+func RenderData(c *fiber.Ctx, title string) fiber.Map {
+	return fiber.Map{
+		"Title":     title,
+		"CSRFToken": c.Locals(configs.CtxCsrfKey),
 	}
 }

@@ -55,21 +55,70 @@
       });
     }
   }
+
   const loginForm = document.querySelector("[data-login-form]");
-  loginForm.addEventListener("click", async (e) => {
-    e.preventDefault();
 
-    const formData = new FormData(loginForm);
+  if (loginForm instanceof HTMLFormElement) {
+    const errorContainer = loginForm.querySelector("[data-login-error]");
+    const errorMessage = loginForm.querySelector("[data-login-error-message]");
+    const submitButton = loginForm.querySelector('button[type="submit"]');
 
-    try {
-      const resp = await window.api.post("/auth/login", {
-        email: formData.get("email"),
+    const showError = (message) => {
+      if (!(errorContainer instanceof HTMLElement)) return;
+      if (!(errorMessage instanceof HTMLElement)) return;
+
+      errorMessage.textContent = message;
+      errorContainer.classList.remove("hidden");
+    };
+
+    const hideError = () => {
+      errorContainer?.classList.add("hidden");
+    };
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideError();
+
+      const formData = new FormData(loginForm);
+
+      const payload = {
+        identity: formData.get("identity"),
         password: formData.get("password"),
-      });
+      };
 
-      console.log(resp.data);
-    } catch (err) {
-      console.error(err.response?.data ?? err.message);
-    }
-  });
+      if (submitButton instanceof HTMLButtonElement) {
+        submitButton.disabled = true;
+        submitButton.classList.add("opacity-60", "cursor-not-allowed");
+      }
+
+      try {
+        const resp = await window.api.post("/auth/login", payload);
+        const redirectURL = resp.data.data.redirect_url;
+        window.location.assign(redirectURL);
+      } catch (err) {
+        const response = err.response?.data;
+
+        showError(response?.message);
+      } finally {
+        if (submitButton instanceof HTMLButtonElement) {
+          submitButton.disabled = false;
+          submitButton.classList.remove("opacity-60", "cursor-not-allowed");
+        }
+      }
+    });
+  }
+
+  const logoutBtn = document.querySelector("[btn-logout]");
+  if (logoutBtn instanceof HTMLButtonElement) {
+    logoutBtn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      try {
+        await window.api.post("/auth/logout");
+        window.location.assign("/login");
+      } catch (err) {
+        const resp = err.response?.data;
+        console.error(resp?.error);
+      }
+    });
+  }
 })();

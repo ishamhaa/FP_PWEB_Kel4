@@ -15,6 +15,7 @@ MIGRATIONS_DIR := ./backend/database/migrations
 # PostgreSQL connection for migration from host
 MIGRATE_DATABASE_URL ?= postgres://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)?sslmode=$(DB_SSLMODE)
 
+SEED_CMD ?= go run ./backend/cmd/seed
 
 # ==============================
 # Development
@@ -62,7 +63,7 @@ db-del:
 # Database Migration
 # ==============================
 
-.PHONY: migrate-up migrate-down migrate-create
+.PHONY: migrate-up migrate-down migrate-create seed
 
 # Apply all available migrations
 migrate-up:
@@ -90,6 +91,8 @@ migrate:
 	fi
 	migrate create -ext sql -dir "$(MIGRATIONS_DIR)" -seq "$(name)"
 
+seed:
+	@$(SEED_CMD)
 
 # ==============================
 # Help
@@ -114,3 +117,4 @@ help:
 	@echo "  make migrate-up           Apply all migrations"
 	@echo "  make migrate-down n=1     Rollback N migrations"
 	@echo "  make migrate name=create_users"
+	@echo " make seed 					seed master data"

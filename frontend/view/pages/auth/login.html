@@ -116,9 +116,9 @@
       >
         <div>
           <label
-            for="email"
+            for="identity"
             class="mb-2 block text-sm font-semibold text-slate-700"
-            >Email</label
+            >Identity</label
           >
           <div class="input-wrap">
             <svg
@@ -136,10 +136,10 @@
               />
             </svg>
             <input
-              id="email"
-              name="email"
-              type="email"
-              autocomplete="email"
+              id="identity"
+              name="identity"
+              type="text"
+              autocomplete="username"
               placeholder="nama@email.com"
               required
               class="auth-input"
@@ -193,6 +193,7 @@
               class="auth-input pr-12"
               data-password-input
             />
+            <!--  -->
             <button
               type="button"
               class="password-toggle"
@@ -248,6 +249,39 @@
             />
             Ingat saya
           </label>
+        </div>
+
+        <!-- Login error -->
+        <div
+          data-login-error
+          class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          role="alert"
+          aria-live="polite"
+        >
+          <div class="flex items-start gap-2.5">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              class="mt-0.5 h-4 w-4 shrink-0"
+              aria-hidden="true"
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="9"
+                stroke="currentColor"
+                stroke-width="1.7"
+              />
+              <path
+                d="M12 8v4m0 4h.01"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            <p data-login-error-message>Identity atau password salah.</p>
+          </div>
         </div>
 
         <button type="submit" class="primary-button group">

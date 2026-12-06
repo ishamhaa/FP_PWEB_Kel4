@@ -1,26 +1,54 @@
 package routes
 
-import "github.com/gofiber/fiber/v2"
+import (
+	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/configs"
+	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/handlers"
+	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/middlewares"
+	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/services"
+	"github.com/gofiber/fiber/v2"
+)
 
 var (
 	Layout = "layouts/main"
 	Auth   = "pages/auth"
 )
 
-func RegisterViewRoutes(r fiber.Router) {
+func RegisterViewRoutes(
+	r fiber.Router,
+	cfg *configs.Config,
+	userService *services.UserService,
+) {
 	r.Get("/", func(c *fiber.Ctx) error {
-		return c.Redirect("/login", fiber.StatusSeeOther)
+		return c.Render("pages/index", handlers.RenderData(c, "Hotelku"))
 	})
 
-	r.Get("/login", func(c *fiber.Ctx) error {
-		return c.Render(Auth+"/login", fiber.Map{
-			"Title": "Masuk | Hotelku",
-		}, Layout)
-	})
+	r.Get("/login",
+		middlewares.RedirectIfAuthed(userService, cfg),
+		func(c *fiber.Ctx) error {
+			return c.Render(
+				Auth+"/login",
+				handlers.RenderData(c, "Masuk | Hotelku"),
+				Layout,
+			)
+		},
+	)
 
 	r.Get("/register", func(c *fiber.Ctx) error {
-		return c.Render(Auth+"/register", fiber.Map{
-			"Title": "Buat Akun | Hotelku",
-		}, Layout)
+		return c.Render(
+			Auth+"/register",
+			handlers.RenderData(c, "Buat Akun | Hotelku"),
+			Layout,
+		)
 	})
+
+	r.Get("/admin",
+		middlewares.AdminOnly(userService, cfg),
+		func(c *fiber.Ctx) error {
+			return c.Render(
+				"pages/admin",
+				handlers.RenderData(c, "Dashboard | Hotelku"),
+				Layout,
+			)
+		},
+	)
 }

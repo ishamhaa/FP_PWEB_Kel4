@@ -107,16 +107,29 @@ func (h *UserHandler) RegisterByAdmin(ctx *fiber.Ctx) error {
 
 func (h *UserHandler) Login(ctx *fiber.Ctx) error {
 	var data dto.LoginPayload
-	err := parseBody(ctx, &data)
-	if err != nil {
+
+	if err := parseBody(ctx, &data); err != nil {
 		return Fail(ctx, fiber.StatusUnprocessableEntity, err.Error())
 	}
+
 	u, access, refresh, err := h.svc.Login(data)
 	if err != nil {
 		return handleError(ctx, err)
 	}
+
 	h.setAuthCookies(ctx, access, refresh)
-	return Success(ctx, fiber.StatusOK, h.msg.LoginSuccess(), u, nil)
+
+	redirectURL := "/"
+	if u.Role == "admin" {
+		redirectURL = "/admin"
+	}
+
+	response := fiber.Map{
+		"user":         u,
+		"redirect_url": redirectURL,
+	}
+
+	return Success(ctx, fiber.StatusOK, h.msg.LoginSuccess(), response, nil)
 }
 
 // POST /api/v1/auth/refresh
