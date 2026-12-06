@@ -108,17 +108,21 @@
     });
   }
 
-  const logoutBtn = document.querySelector("[btn-logout]");
-  if (logoutBtn instanceof HTMLButtonElement) {
-    logoutBtn.addEventListener("click", async (e) => {
-      e.preventDefault();
-      try {
-        await window.api.post("/auth/logout");
-        window.location.assign("/login");
-      } catch (err) {
-        const resp = err.response?.data;
-        console.error(resp?.error);
-      }
-    });
-  }
+  document.addEventListener("click", async (e) => {
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+
+    const logoutBtn = target.closest("[btn-logout]");
+    if (!logoutBtn) return;
+
+    e.preventDefault();
+
+    try {
+      const res = await window.api.post("/auth/logout");
+      console.log("Logout success:", res?.data);
+      window.location.assign("/login");
+    } catch (err) {
+      console.error("Logout failed:", err?.response?.data || err);
+    }
+  });
 })();

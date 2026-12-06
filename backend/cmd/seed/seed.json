@@ -4,19 +4,22 @@
       "username": "admin",
       "email": "admin@hotelku.com",
       "role": "admin",
-      "password": "Admin12345"
+      "password": "Admin12345",
+      "no_telp": "0219534567890"
     },
     {
       "username": "kasir1",
       "email": "kasir1@tokobuku.com",
       "role": "cashier",
-      "password": "Kasir12345"
+      "password": "Kasir12345",
+      "no_telp": "1298231903891"
     },
     {
       "username": "fkhrl",
       "email": "fkrhl@gmail.com",
       "role": "user",
-      "password": "User12345"
+      "password": "User12345",
+      "no_telp": "08951234567890"
     }
   ],
   "categories": [
@@ -39,6 +42,7 @@
       "description": "Kamar Standard Room di lantai 1 dengan kasur queen, AC, TV, dan kamar mandi dalam.",
       "room_status": "available",
       "price_per_day": 350000,
+      "thumbnail_url": "https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
       "category_name": "Standard Room"
     },
     {
@@ -46,6 +50,7 @@
       "description": "Kamar Standard Room dekat area lobi dengan meja kerja ringkas dan akses Wi-Fi cepat.",
       "room_status": "available",
       "price_per_day": 350000,
+      "thumbnail_url": "https://images.unsplash.com/photo-1629140727571-9b5c6f6267b4?q=80&w=627&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
       "category_name": "Standard Room"
     },
     {
@@ -53,6 +58,7 @@
       "description": "Kamar Deluxe Room dengan ruang lebih luas, sofa santai, minibar, dan view kota.",
       "room_status": "available",
       "price_per_day": 550000,
+      "thumbnail_url": "https://images.unsplash.com/photo-1778205015308-1ed324aea202?q=80&w=1632&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
       "category_name": "Deluxe Room"
     },
     {
@@ -60,6 +66,7 @@
       "description": "Kamar Deluxe Room dengan interior modern, king bed, dan area duduk nyaman.",
       "room_status": "occupied",
       "price_per_day": 550000,
+      "thumbnail_url": "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
       "category_name": "Deluxe Room"
     },
     {
@@ -67,6 +74,7 @@
       "description": "Suite Room luas dengan ruang tamu terpisah, bathtub, balkon, dan layanan kamar prioritas.",
       "room_status": "available",
       "price_per_day": 950000,
+      "thumbnail_url": "https://images.unsplash.com/photo-1566665797739-1674de7a421a?q=80&w=1374&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
       "category_name": "Suite Room"
     },
     {
@@ -74,6 +82,7 @@
       "description": "Suite Room sudut bangunan dengan pencahayaan alami maksimal, ruang makan mini, dan fasilitas lengkap.",
       "room_status": "maintenance",
       "price_per_day": 950000,
+      "thumbnail_url": "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D",
       "category_name": "Suite Room"
     }
   ],

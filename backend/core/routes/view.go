@@ -18,8 +18,9 @@ func RegisterViewRoutes(
 	cfg *configs.Config,
 	userService *services.UserService,
 ) {
-	r.Get("/", func(c *fiber.Ctx) error {
-		return c.Render("pages/index", handlers.RenderData(c, "Hotelku"))
+	// public
+	r.Get("/", middlewares.SetUserData(userService, cfg), func(c *fiber.Ctx) error {
+		return c.Render("pages/index", handlers.RenderData(c, "Hotelku"), Layout)
 	})
 
 	r.Get("/login",
@@ -33,7 +34,7 @@ func RegisterViewRoutes(
 		},
 	)
 
-	r.Get("/register", func(c *fiber.Ctx) error {
+	r.Get("/register", middlewares.SetUserData(userService, cfg), func(c *fiber.Ctx) error {
 		return c.Render(
 			Auth+"/register",
 			handlers.RenderData(c, "Buat Akun | Hotelku"),
@@ -41,7 +42,9 @@ func RegisterViewRoutes(
 		)
 	})
 
+	// admin only
 	r.Get("/admin",
+		middlewares.SetUserData(userService, cfg),
 		middlewares.AdminOnly(userService, cfg),
 		func(c *fiber.Ctx) error {
 			return c.Render(

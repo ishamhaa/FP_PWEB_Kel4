@@ -110,8 +110,10 @@ func (s *UserService) Refresh(refreshToken string) (string, string, error) {
 func (s *UserService) GetUser(id uuid.UUID) (*dto.UserServiceResponse, error) {
 	u, err := s.repo.FindByID(id)
 	return &dto.UserServiceResponse{
+		ID:       u.ID,
 		Username: u.Username,
 		Email:    u.Email,
 		Role:     u.Role,
+		NoTelp:   u.NoTelp,
 	}, err
 }

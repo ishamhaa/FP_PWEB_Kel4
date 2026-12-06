@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log"
 	"time"
 
@@ -18,44 +19,58 @@ import (
 //go:embed seed.json
 var seedJSON []byte
 
+type SeedUser struct {
+	Username string `json:"username"`
+	Email    string `json:"email"`
+	Role     string `json:"role"`
+	Password string `json:"password"`
+	NoTelp   string `json:"no_telp"`
+}
+
+type SeedCategory struct {
+	Name        string `json:"name"`
+	Description string `json:"description"`
+}
+
+type SeedRoom struct {
+	RoomNumber   int    `json:"room_number"`
+	Description  string `json:"description"`
+	RoomStatus   string `json:"room_status"`
+	PricePerDay  int    `json:"price_per_day"`
+	ThumbnailUrl string `json:"thumbnail_url"`
+	CategoryName string `json:"category_name"`
+}
+
+type SeedPayment struct {
+	MidtransPaymentID    *string    `json:"midtrans_payment_id"`
+	MidtransSignatureKey *string    `json:"midtrans_signature_key"`
+	PaymentType          *string    `json:"payment_type"`
+	GrossAmount          int        `json:"gross_amount"`
+	Status               string     `json:"status"`
+	PaidAt               *time.Time `json:"paid_at"`
+}
+
+type SeedCheckIn struct {
+	Name                string  `json:"name"`
+	Note                *string `json:"note"`
+	ReservationDuration int     `json:"reservation_duration"`
+	Username            string  `json:"username"`
+	RoomNumber          int     `json:"room_number"`
+	PaymentIndex        int     `json:"payment_index"`
+}
+
+type SeedCheckOut struct {
+	Note       *string `json:"note"`
+	RoomNumber int     `json:"room_number"`
+}
+
 type SeedData struct {
-	Users []struct {
-		Username string `json:"username"`
-		Email    string `json:"email"`
-		Role     string `json:"role"`
-		Password string `json:"password"`
-	} `json:"users"`
-	Categories []struct {
-		Name        string `json:"name"`
-		Description string `json:"description"`
-	} `json:"categories"`
-	Rooms []struct {
-		RoomNumber   int    `json:"room_number"`
-		Description  string `json:"description"`
-		RoomStatus   string `json:"room_status"`
-		PricePerDay  int    `json:"price_per_day"`
-		CategoryName string `json:"category_name"`
-	} `json:"rooms"`
-	Payments []struct {
-		MidtransPaymentID    *string    `json:"midtrans_payment_id"`
-		MidtransSignatureKey *string    `json:"midtrans_signature_key"`
-		PaymentType          *string    `json:"payment_type"`
-		GrossAmount          int        `json:"gross_amount"`
-		Status               string     `json:"status"`
-		PaidAt               *time.Time `json:"paid_at"`
-	} `json:"payments"`
-	CheckIns []struct {
-		Name                string  `json:"name"`
-		Note                *string `json:"note"`
-		ReservationDuration int     `json:"reservation_duration"`
-		Username            string  `json:"username"`
-		RoomNumber          int     `json:"room_number"`
-		PaymentIndex        int     `json:"payment_index"`
-	} `json:"check_ins"`
-	CheckOuts []struct {
-		Note       *string `json:"note"`
-		RoomNumber int     `json:"room_number"`
-	} `json:"check_outs"`
+	Users      []SeedUser     `json:"users"`
+	Categories []SeedCategory `json:"categories"`
+	Rooms      []SeedRoom     `json:"rooms"`
+	Payments   []SeedPayment  `json:"payments"`
+	CheckIns   []SeedCheckIn  `json:"check_ins"`
+	CheckOuts  []SeedCheckOut `json:"check_outs"`
 }
 
 func main() {
@@ -70,51 +85,85 @@ func main() {
 		log.Fatalf("seed.json tidak valid: %v", err)
 	}
 
-	userIDs := make(map[string]uuid.UUID)
+	userIDs, err := seedUsers(db, data.Users)
+	if err != nil {
+		log.Fatalf("seed users gagal: %v", err)
+	}
 
-	for _, u := range data.Users {
+	categoryIDs, err := seedCategories(db, data.Categories)
+	if err != nil {
+		log.Fatalf("seed categories gagal: %v", err)
+	}
+
+	roomIDs, err := seedRooms(db, data.Rooms, categoryIDs)
+	if err != nil {
+		log.Fatalf("seed rooms gagal: %v", err)
+	}
+
+	paymentIDs, err := seedPayments(db, data.Payments)
+	if err != nil {
+		log.Fatalf("seed payments gagal: %v", err)
+	}
+
+	if err := seedCheckIns(db, data.CheckIns, userIDs, roomIDs, paymentIDs); err != nil {
+		log.Fatalf("seed check_ins gagal: %v", err)
+	}
+
+	if err := seedCheckOuts(db, data.CheckOuts, roomIDs); err != nil {
+		log.Fatalf("seed check_outs gagal: %v", err)
+	}
+
+	log.Println("seed selesai")
+}
+
+func seedUsers(db *gorm.DB, items []SeedUser) (map[string]uuid.UUID, error) {
+	ids := make(map[string]uuid.UUID, len(items))
+	for _, u := range items {
 		var existing entities.User
 		err := db.Where("username = ? OR email = ?", u.Username, u.Email).First(&existing).Error
 		if err == nil {
-			userIDs[u.Username] = existing.ID
+			ids[u.Username] = existing.ID
 			log.Printf("lewati user %q (sudah ada)", u.Username)
 			continue
 		}
 		if !errors.Is(err, gorm.ErrRecordNotFound) {
-			log.Fatalf("cek user %q: %v", u.Username, err)
+			return nil, fmt.Errorf("cek user %q: %w", u.Username, err)
 		}
 
 		hash, err := bcrypt.GenerateFromPassword([]byte(u.Password), bcrypt.DefaultCost)
 		if err != nil {
-			log.Fatalf("hash password %q: %v", u.Username, err)
+			return nil, fmt.Errorf("hash password %q: %w", u.Username, err)
 		}
 
 		user := entities.User{
 			Username: u.Username,
 			Email:    u.Email,
 			Role:     u.Role,
+			NoTelp:   u.NoTelp,
 			Password: string(hash),
 		}
 		if err := db.Create(&user).Error; err != nil {
-			log.Fatalf("buat user %q: %v", u.Username, err)
+			return nil, fmt.Errorf("buat user %q: %w", u.Username, err)
 		}
 
-		userIDs[u.Username] = user.ID
+		ids[u.Username] = user.ID
 		log.Printf("user %q (%s) dibuat", u.Username, u.Role)
 	}
+	return ids, nil
+}
 
-	categoryIDs := make(map[string]uuid.UUID)
-
-	for _, c := range data.Categories {
+func seedCategories(db *gorm.DB, items []SeedCategory) (map[string]uuid.UUID, error) {
+	ids := make(map[string]uuid.UUID, len(items))
+	for _, c := range items {
 		var existing entities.Category
 		err := db.Where("name = ?", c.Name).First(&existing).Error
 		if err == nil {
-			categoryIDs[c.Name] = existing.ID
+			ids[c.Name] = existing.ID
 			log.Printf("lewati category %q (sudah ada)", c.Name)
 			continue
 		}
 		if !errors.Is(err, gorm.ErrRecordNotFound) {
-			log.Fatalf("cek category %q: %v", c.Name, err)
+			return nil, fmt.Errorf("cek category %q: %w", c.Name, err)
 		}
 
 		cat := entities.Category{
@@ -122,21 +171,23 @@ func main() {
 			Description: c.Description,
 		}
 		if err := db.Create(&cat).Error; err != nil {
-			log.Fatalf("buat category %q: %v", c.Name, err)
+			return nil, fmt.Errorf("buat category %q: %w", c.Name, err)
 		}
 
-		categoryIDs[c.Name] = cat.ID
+		ids[c.Name] = cat.ID
 		log.Printf("category %q dibuat", c.Name)
 	}
+	return ids, nil
+}
 
-	roomIDs := make(map[int]uuid.UUID)
-
-	for _, r := range data.Rooms {
+func seedRooms(db *gorm.DB, items []SeedRoom, categoryIDs map[string]uuid.UUID) (map[int]uuid.UUID, error) {
+	ids := make(map[int]uuid.UUID, len(items))
+	for _, r := range items {
 		catID, ok := categoryIDs[r.CategoryName]
 		if !ok {
 			var cat entities.Category
 			if err := db.Where("name = ?", r.CategoryName).First(&cat).Error; err != nil {
-				log.Fatalf("kategori %q tidak ditemukan untuk room %d: %v", r.CategoryName, r.RoomNumber, err)
+				return nil, fmt.Errorf("kategori %q tidak ditemukan untuk room %d: %w", r.CategoryName, r.RoomNumber, err)
 			}
 			catID = cat.ID
 			categoryIDs[r.CategoryName] = catID
@@ -145,12 +196,12 @@ func main() {
 		var existing entities.Room
 		err := db.Where("room_number = ?", r.RoomNumber).First(&existing).Error
 		if err == nil {
-			roomIDs[r.RoomNumber] = existing.ID
+			ids[r.RoomNumber] = existing.ID
 			log.Printf("lewati room %d (sudah ada)", r.RoomNumber)
 			continue
 		}
 		if !errors.Is(err, gorm.ErrRecordNotFound) {
-			log.Fatalf("cek room %d: %v", r.RoomNumber, err)
+			return nil, fmt.Errorf("cek room %d: %w", r.RoomNumber, err)
 		}
 
 		room := entities.Room{
@@ -158,29 +209,32 @@ func main() {
 			Description:  r.Description,
 			RoomStatus:   r.RoomStatus,
 			PricePerDay:  r.PricePerDay,
+			ThumbnailUrl: r.ThumbnailUrl,
 			CategoriesID: catID,
 		}
 		if err := db.Create(&room).Error; err != nil {
-			log.Fatalf("buat room %d: %v", r.RoomNumber, err)
+			return nil, fmt.Errorf("buat room %d: %w", r.RoomNumber, err)
 		}
 
-		roomIDs[r.RoomNumber] = room.ID
+		ids[r.RoomNumber] = room.ID
 		log.Printf("room %d (%s) dibuat", r.RoomNumber, r.CategoryName)
 	}
+	return ids, nil
+}
 
-	paymentIDs := make([]uuid.UUID, 0, len(data.Payments))
-
-	for i, p := range data.Payments {
+func seedPayments(db *gorm.DB, items []SeedPayment) ([]uuid.UUID, error) {
+	ids := make([]uuid.UUID, 0, len(items))
+	for i, p := range items {
 		if p.MidtransPaymentID != nil && *p.MidtransPaymentID != "" {
 			var existing entities.Payment
 			err := db.Where("midtrans_payment_id = ?", *p.MidtransPaymentID).First(&existing).Error
 			if err == nil {
-				paymentIDs = append(paymentIDs, existing.ID)
+				ids = append(ids, existing.ID)
 				log.Printf("lewati payment #%d (%s) (sudah ada)", i, *p.MidtransPaymentID)
 				continue
 			}
 			if !errors.Is(err, gorm.ErrRecordNotFound) {
-				log.Fatalf("cek payment #%d: %v", i, err)
+				return nil, fmt.Errorf("cek payment #%d: %w", i, err)
 			}
 		}
 
@@ -193,19 +247,28 @@ func main() {
 			PaidAt:               p.PaidAt,
 		}
 		if err := db.Create(&payment).Error; err != nil {
-			log.Fatalf("buat payment #%d: %v", i, err)
+			return nil, fmt.Errorf("buat payment #%d: %w", i, err)
 		}
 
-		paymentIDs = append(paymentIDs, payment.ID)
+		ids = append(ids, payment.ID)
 		log.Printf("payment #%d dibuat (status: %s)", i, p.Status)
 	}
+	return ids, nil
+}
 
-	for _, ci := range data.CheckIns {
+func seedCheckIns(
+	db *gorm.DB,
+	items []SeedCheckIn,
+	userIDs map[string]uuid.UUID,
+	roomIDs map[int]uuid.UUID,
+	paymentIDs []uuid.UUID,
+) error {
+	for _, ci := range items {
 		userID, ok := userIDs[ci.Username]
 		if !ok {
 			var u entities.User
 			if err := db.Where("username = ?", ci.Username).First(&u).Error; err != nil {
-				log.Fatalf("user %q tidak ditemukan untuk check_in %q: %v", ci.Username, ci.Name, err)
+				return fmt.Errorf("user %q tidak ditemukan untuk check_in %q: %w", ci.Username, ci.Name, err)
 			}
 			userID = u.ID
 			userIDs[ci.Username] = userID
@@ -215,14 +278,14 @@ func main() {
 		if !ok {
 			var rm entities.Room
 			if err := db.Where("room_number = ?", ci.RoomNumber).First(&rm).Error; err != nil {
-				log.Fatalf("room %d tidak ditemukan untuk check_in %q: %v", ci.RoomNumber, ci.Name, err)
+				return fmt.Errorf("room %d tidak ditemukan untuk check_in %q: %w", ci.RoomNumber, ci.Name, err)
 			}
 			roomID = rm.ID
 			roomIDs[ci.RoomNumber] = roomID
 		}
 
 		if ci.PaymentIndex < 0 || ci.PaymentIndex >= len(paymentIDs) {
-			log.Fatalf("payment_index %d di luar jangkauan untuk check_in %q", ci.PaymentIndex, ci.Name)
+			return fmt.Errorf("payment_index %d di luar jangkauan untuk check_in %q", ci.PaymentIndex, ci.Name)
 		}
 		paymentID := paymentIDs[ci.PaymentIndex]
 
@@ -233,8 +296,9 @@ func main() {
 			continue
 		}
 		if !errors.Is(err, gorm.ErrRecordNotFound) {
-			log.Fatalf("cek check_in %q: %v", ci.Name, err)
+			return fmt.Errorf("cek check_in %q: %w", ci.Name, err)
 		}
+
 		checkIn := entities.CheckIn{
 			Name:                ci.Name,
 			Note:                ci.Note,
@@ -244,21 +308,25 @@ func main() {
 			PaymentsID:          paymentID,
 		}
 		if err := db.Create(&checkIn).Error; err != nil {
-			log.Fatalf("buat check_in %q: %v", ci.Name, err)
+			return fmt.Errorf("buat check_in %q: %w", ci.Name, err)
 		}
 		log.Printf("check_in %q dibuat", ci.Name)
 	}
+	return nil
+}
 
-	for _, co := range data.CheckOuts {
+func seedCheckOuts(db *gorm.DB, items []SeedCheckOut, roomIDs map[int]uuid.UUID) error {
+	for _, co := range items {
 		roomID, ok := roomIDs[co.RoomNumber]
 		if !ok {
 			var rm entities.Room
 			if err := db.Where("room_number = ?", co.RoomNumber).First(&rm).Error; err != nil {
-				log.Fatalf("room %d tidak ditemukan untuk check_out: %v", co.RoomNumber, err)
+				return fmt.Errorf("room %d tidak ditemukan untuk check_out: %w", co.RoomNumber, err)
 			}
 			roomID = rm.ID
 			roomIDs[co.RoomNumber] = roomID
 		}
+
 		var existing entities.CheckOut
 		err := db.Where("rooms_id = ?", roomID).First(&existing).Error
 		if err == nil {
@@ -266,17 +334,17 @@ func main() {
 			continue
 		}
 		if !errors.Is(err, gorm.ErrRecordNotFound) {
-			log.Fatalf("cek check_out untuk room %d: %v", co.RoomNumber, err)
+			return fmt.Errorf("cek check_out untuk room %d: %w", co.RoomNumber, err)
 		}
+
 		checkOut := entities.CheckOut{
 			Note:    co.Note,
 			RoomsID: roomID,
 		}
 		if err := db.Create(&checkOut).Error; err != nil {
-			log.Fatalf("buat check_out untuk room %d: %v", co.RoomNumber, err)
+			return fmt.Errorf("buat check_out untuk room %d: %w", co.RoomNumber, err)
 		}
 		log.Printf("check_out untuk room %d dibuat", co.RoomNumber)
 	}
-
-	log.Println("seed selesai")
+	return nil
 }

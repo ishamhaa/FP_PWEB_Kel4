@@ -66,8 +66,18 @@
 
     <!-- Global JavaScript -->
     <script defer src="/static/js/globals.js"></script>
+    <!-- Navbar every route -->
+    <script defer src="/static/js/navbar.js"></script>
   </head>
-  <body class="min-h-screen bg-sand-50 font-sans text-slate-800 antialiased">
+  <body
+    class="min-h-screen bg-sand-50 font-sans text-slate-800 antialiased"
+    data-user-id="{{ .UserID }}"
+    data-username="{{ .Username }}"
+    data-email="{{ .UserEmail }}"
+    data-phone-num="{{ .UserNoTelp }}"
+    data-role="{{ .UserRole }}"
+    data-is-authed="{{ .IsAuthed }}"
+  >
     {{embed}}
     <script src="/static/js/auth.js" defer></script>
   </body>

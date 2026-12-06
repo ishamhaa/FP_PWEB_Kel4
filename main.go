@@ -2,7 +2,6 @@ package main
 
 import (
 	"log"
-	"time"
 
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/configs"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/handlers"
@@ -11,7 +10,6 @@ import (
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/services"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/database"
 	"github.com/gofiber/fiber/v2"
-	"github.com/gofiber/fiber/v2/middleware/csrf"
 	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/gofiber/fiber/v2/middleware/recover"
 	"github.com/gofiber/template/html/v2"
@@ -48,16 +46,17 @@ func main() {
 	// 	HSTSMaxAge: 31536000,
 	// }))
 
-	app.Use(csrf.New(csrf.Config{
-		KeyLookup:         "header:X-CSRF-Token",
-		CookieName:        "csrf_token",
-		CookieSameSite:    "Lax",
-		CookieSecure:      !cfg.App.Debug,
-		CookieHTTPOnly:    true, // csrf read from <meta>
-		CookieSessionOnly: true,
-		Expiration:        12 * time.Hour,
-		ContextKey:        configs.CtxCsrfKey, // token available at ctx.Locals("csrf")
-	}))
+	// turn off to test on bruno/postman
+	// app.Use(csrf.New(csrf.Config{
+	// 	KeyLookup:         "header:X-CSRF-Token",
+	// 	CookieName:        "csrf_token",
+	// 	CookieSameSite:    "Lax",
+	// 	CookieSecure:      !cfg.App.Debug,
+	// 	CookieHTTPOnly:    true, // csrf read from <meta>
+	// 	CookieSessionOnly: true,
+	// 	Expiration:        12 * time.Hour,
+	// 	ContextKey:        configs.CtxCsrfKey, // token available at ctx.Locals("csrf")
+	// }))
 
 	// Static assets are served separately from the HTML templates.
 	app.Static("/static", "./frontend/static")

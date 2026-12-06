@@ -98,9 +98,44 @@ func handleError(ctx *fiber.Ctx, err error) error {
 	}
 }
 
+func getUserFromLocals(c *fiber.Ctx) *dto.UserServiceResponse {
+	raw := c.Locals(configs.CtxUserKey)
+	if raw == nil {
+		return nil
+	}
+	user, ok := raw.(*dto.UserServiceResponse)
+	if !ok {
+		return nil
+	}
+	return user
+}
+
 func RenderData(c *fiber.Ctx, title string) fiber.Map {
+	username := ""
+	userId := ""
+	userEmail := ""
+	userNoTelp := ""
+	userRole := ""
+	isAuthed := false
+
+	userData := getUserFromLocals(c)
+	if userData != nil {
+		isAuthed = true
+		username = userData.Username
+		userId = userData.ID.String()
+		userEmail = userData.Email
+		userNoTelp = userData.NoTelp
+		userRole = userData.Role
+	}
+
 	return fiber.Map{
-		"Title":     title,
-		"CSRFToken": c.Locals(configs.CtxCsrfKey),
+		"Title":      title,
+		"CSRFToken":  c.Locals(configs.CtxCsrfKey),
+		"Username":   username,
+		"UserID":     userId,
+		"UserEmail":  userEmail,
+		"UserNoTelp": userNoTelp,
+		"UserRole":   userRole,
+		"IsAuthed":   isAuthed,
 	}
 }

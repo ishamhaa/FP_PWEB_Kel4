@@ -2,18 +2,13 @@ package middlewares
 
 import (
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/configs"
-	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models/dto"
+	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/services"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/pkg/utils"
 	"github.com/gofiber/fiber/v2"
-	"github.com/google/uuid"
 )
 
-type UserService interface {
-	GetUser(id uuid.UUID) (*dto.UserServiceResponse, error)
-}
-
 func AdminOnly(
-	userService UserService,
+	userService *services.UserService,
 	cfg *configs.Config,
 ) fiber.Handler {
 	return func(c *fiber.Ctx) error {
@@ -36,7 +31,7 @@ func AdminOnly(
 			return c.Redirect("/", fiber.StatusSeeOther)
 		}
 
-		c.Locals("user", user)
+		c.Locals(configs.CtxUserKey, user)
 
 		return c.Next()
 	}

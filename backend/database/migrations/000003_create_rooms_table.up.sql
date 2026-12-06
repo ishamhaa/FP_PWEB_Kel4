@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS rooms (
     deleted_at timestamp NULL,
     room_number int NOT NULL,
     description text NOT NULL,
+    thumbnail_url text NOT NULL,
     room_status varchar(100) NOT NULL,
     price_per_day int NOT NULL,
     categories_id uuid NOT NULL,
