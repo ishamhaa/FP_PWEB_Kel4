@@ -1,0 +1,22 @@
+{
+  "users": [
+    {
+      "username": "admin",
+      "email": "admin@hotelku.com",
+      "role": "admin",
+      "password": "Admin12345"
+    },
+    {
+      "username": "kasir1",
+      "email": "kasir1@tokobuku.com",
+      "role": "cashier",
+      "password": "Kasir12345"
+    },
+    {
+      "username": "fkhrl",
+      "email": "fkrhl@gmail.com",
+      "role": "user",
+      "password": "User12345"
+    }
+  ]
+}

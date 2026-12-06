@@ -13,6 +13,7 @@ import (
 type Config struct {
 	App      AppConfig
 	Database DatabaseConfig
+	Jwt      JWTSecret
 }
 
 type AppConfig struct {
@@ -22,6 +23,11 @@ type AppConfig struct {
 	Port    int
 	Debug   bool
 	BaseURL string
+}
+
+type JWTSecret struct {
+	AccessSecret  string
+	RefreshSecret string
 }
 
 type DatabaseConfig struct {
@@ -77,6 +83,10 @@ func Load() (*Config, error) {
 			Name:     getString("DB_NAME", "hotelku"),
 			SSLMode:  getString("DB_SSLMODE", "disable"),
 			Timezone: getString("DB_TIMEZONE", "Asia/Jakarta"),
+		},
+		Jwt: JWTSecret{
+			AccessSecret:  getString("JWT_ACCESS_SECRET", "access_secret"),
+			RefreshSecret: getString("JWT_REFRESH_SECRET", "refresh_secret"),
 		},
 	}, nil
 }
