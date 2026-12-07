@@ -5,15 +5,15 @@ CREATE TABLE IF NOT EXISTS rooms (
     deleted_at timestamp NULL,
     room_number int NOT NULL,
     description text NOT NULL,
-    thumbnail_url text NOT NULL,
+    thumbnail_url text NULL,
     room_status varchar(100) NOT NULL,
     price_per_day int NOT NULL,
-    categories_id uuid NOT NULL,
+    category_id uuid NOT NULL,
     CONSTRAINT fk_rooms_categories
-        FOREIGN KEY (categories_id)
+        FOREIGN KEY (category_id)
         REFERENCES categories (id)
         ON UPDATE CASCADE
         ON DELETE RESTRICT
 );
 
-CREATE INDEX IF NOT EXISTS idx_rooms_categories_id ON rooms (categories_id);
+CREATE INDEX IF NOT EXISTS idx_rooms_category_id ON rooms (category_id);

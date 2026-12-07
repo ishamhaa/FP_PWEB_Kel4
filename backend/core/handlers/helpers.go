@@ -44,13 +44,22 @@ func parseBody[T any](ctx *fiber.Ctx, out *T) error {
 	return nil
 }
 
-func parseIDQueryParam(ctx *fiber.Ctx) (uuid.UUID, error) {
+func ParseIDQueryParam(ctx *fiber.Ctx) (uuid.UUID, error) {
 	idStr := ctx.Params("id")
 	parsed, err := uuid.Parse(idStr)
 	if err != nil {
-		return uuid.Nil, err
+		return uuid.Nil, models.ErrInvalidParams("id")
 	}
 	return parsed, nil
+}
+
+func ParseQueryParam[T any](c *fiber.Ctx) (*T, error) {
+	var params T
+
+	if err := c.QueryParser(&params); err != nil {
+		return nil, err
+	}
+	return &params, nil
 }
 
 // to send Failed response in JSON
@@ -72,6 +81,7 @@ func Success[T any](ctx *fiber.Ctx, status int, msg string, data T, meta *dto.Me
 			Page:      meta.Page,
 			TotalRow:  meta.TotalRow,
 			TotalPage: utils.CalcTotalPage(meta.TotalRow, meta.Limit),
+			Query:     meta.Query,
 		}
 	}
 
@@ -90,8 +100,10 @@ func handleError(ctx *fiber.Ctx, err error) error {
 		return Fail(ctx, fiber.StatusNotFound, err.Error())
 	case errors.Is(err, models.ErrInvalidCredential):
 		return Fail(ctx, fiber.StatusUnauthorized, err.Error())
-	case errors.Is(err, models.ErrDuplicateValue("email or username")):
+	case errors.Is(err, models.ErrDuplicate):
 		return Fail(ctx, fiber.StatusConflict, err.Error())
+	case errors.Is(err, models.ErrInvalidParams("id")):
+		return Fail(ctx, fiber.StatusBadRequest, err.Error())
 	default:
 		log.Printf("internal server error: %v", err)
 		return Fail(ctx, fiber.StatusInternalServerError, "internal server error happened")
