@@ -4,6 +4,7 @@ type MetaRepo struct {
 	Limit    int   `json:"limit"`
 	Page     int   `json:"page"`
 	TotalRow int64 `json:"total_row"`
+	Query    any   `json:"query,omitempty"`
 }
 
 type MetaResponse struct {

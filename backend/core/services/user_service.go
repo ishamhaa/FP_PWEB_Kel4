@@ -8,6 +8,7 @@ import (
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models/dto"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models/entities"
+	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models/maps"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/repositories"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/pkg/utils"
 	"github.com/google/uuid"
@@ -65,11 +66,7 @@ func (s *UserService) RegisterUser(data dto.RegisterUserPayload) (*dto.UserServi
 	if err != nil {
 		return nil, err
 	}
-	return &dto.UserServiceResponse{
-		Username: u.Username,
-		Email:    u.Email,
-		Role:     u.Role,
-	}, nil
+	return maps.UserEntityToDto(u), nil
 }
 
 func (s *UserService) Login(data dto.LoginPayload) (*dto.UserServiceResponse, string, string, error) {
@@ -88,12 +85,7 @@ func (s *UserService) Login(data dto.LoginPayload) (*dto.UserServiceResponse, st
 	if err != nil {
 		return nil, "", "", err
 	}
-	return &dto.UserServiceResponse{
-		ID:       u.ID,
-		Username: u.Username,
-		Email:    u.Email,
-		Role:     u.Role,
-	}, access, refresh, nil
+	return maps.UserEntityToDto(u), access, refresh, nil
 }
 
 func (s *UserService) Refresh(refreshToken string) (string, string, error) {
@@ -110,11 +102,5 @@ func (s *UserService) Refresh(refreshToken string) (string, string, error) {
 
 func (s *UserService) GetUser(id uuid.UUID) (*dto.UserServiceResponse, error) {
 	u, err := s.repo.FindByID(id)
-	return &dto.UserServiceResponse{
-		ID:       u.ID,
-		Username: u.Username,
-		Email:    u.Email,
-		Role:     u.Role,
-		NoTelp:   u.NoTelp,
-	}, err
+	return maps.UserEntityToDto(u), err
 }

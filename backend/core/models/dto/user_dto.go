@@ -1,7 +1,5 @@
 package dto
 
-import "github.com/google/uuid"
-
 // new user => user role only
 type RegisterUserNewPayload struct {
 	Username        string `json:"username" validate:"required,min=3,max=32"`
@@ -19,11 +17,11 @@ type RegisterUserPayload struct {
 
 // do not expose password
 type UserServiceResponse struct {
-	ID       uuid.UUID `json:"id"`
-	Username string    `json:"username"`
-	Email    string    `json:"email"`
-	NoTelp   string    `json:"no_telp"`
-	Role     string    `json:"role"`
+	BaseEntityDto
+	Username string `json:"username"`
+	Email    string `json:"email"`
+	NoTelp   string `json:"no_telp"`
+	Role     string `json:"role"`
 }
 
 type LoginPayload struct {

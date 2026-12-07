@@ -1,6 +1,9 @@
 package models
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+)
 
 var (
 	ErrNotFound          = errors.New("data not found")
@@ -8,8 +11,12 @@ var (
 	ErrInvalidToken      = errors.New("token specified is not valid")
 	ErrNotLogin          = errors.New("require login")
 	ErrNotAdmin          = errors.New("require admin access")
+	ErrDuplicate         = errors.New("duplicate value")
 )
 
-func ErrDuplicateValue(s string) error {
-	return errors.New(s + " already exist in the database")
+func ErrDuplicateValue(field string) error {
+	return fmt.Errorf("%w: %s already exists", ErrDuplicate, field)
+}
+func ErrInvalidParams(s string) error {
+	return errors.New(s + " url parameter is not valid")
 }
