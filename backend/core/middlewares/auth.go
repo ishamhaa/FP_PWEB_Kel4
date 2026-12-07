@@ -4,6 +4,8 @@ import (
 	"log"
 
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/configs"
+	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/handlers"
+	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/services"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/pkg/utils"
 	"github.com/gofiber/fiber/v2"
@@ -30,13 +32,11 @@ func RedirectIfAuthed(
 			return c.Next()
 		}
 
-		if user.Role != "admin" {
-			return c.Redirect("/", fiber.StatusSeeOther)
-		}
-
-		return c.Redirect("/admin", fiber.StatusSeeOther)
+		redirectURL := utils.GetReferer(c)
+		return c.Redirect(redirectURL, fiber.StatusSeeOther)
 	}
 }
+
 func SetUserData(
 	userService *services.UserService,
 	cfg *configs.Config,
@@ -69,6 +69,30 @@ func SetUserData(
 
 		log.Printf("[SetUserData] Attached user: %s", user.Username)
 		c.Locals(configs.CtxUserKey, user)
+		return c.Next()
+	}
+}
+
+func ApiRequireLogin(
+	userService *services.UserService,
+	cfg *configs.Config,
+) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		token := c.Cookies(configs.JWTAccessKey)
+		if token == "" {
+			return handlers.Fail(c, fiber.StatusUnauthorized, models.ErrNotLogin.Error())
+		}
+
+		claims, err := utils.ParseJWT(token, cfg.Jwt.AccessSecret, "access")
+		if err != nil {
+			return handlers.Fail(c, fiber.StatusUnauthorized, err.Error())
+		}
+
+		user, err := userService.GetUser(claims.UserID)
+		if err != nil || user == nil {
+			return handlers.Fail(c, fiber.StatusUnauthorized, err.Error())
+		}
+
 		return c.Next()
 	}
 }

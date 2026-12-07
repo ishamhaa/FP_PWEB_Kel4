@@ -18,40 +18,46 @@ func RegisterViewRoutes(
 	cfg *configs.Config,
 	userService *services.UserService,
 ) {
-	// public
-	r.Get("/", middlewares.SetUserData(userService, cfg), func(c *fiber.Ctx) error {
-		return c.Render("pages/index", handlers.RenderData(c, "Hotelku"), Layout)
-	})
-
-	r.Get("/login",
-		middlewares.RedirectIfAuthed(userService, cfg),
-		func(c *fiber.Ctx) error {
+	fe := r.Group("/", middlewares.SetUserData(userService, cfg))
+	{
+		fe.Get("/", func(c *fiber.Ctx) error {
 			return c.Render(
-				Auth+"/login",
-				handlers.RenderData(c, "Masuk | Hotelku"),
+				"pages/index",
+				handlers.RenderData(c, "Hotelku"),
 				Layout,
 			)
-		},
-	)
+		})
 
-	r.Get("/register", middlewares.SetUserData(userService, cfg), func(c *fiber.Ctx) error {
-		return c.Render(
-			Auth+"/register",
-			handlers.RenderData(c, "Buat Akun | Hotelku"),
-			Layout,
+		fe.Get("/login",
+			middlewares.RedirectIfAuthed(userService, cfg),
+			func(c *fiber.Ctx) error {
+				return c.Render(
+					Auth+"/login",
+					handlers.RenderData(c, "Masuk | Hotelku"),
+					Layout,
+				)
+			},
 		)
-	})
 
-	// admin only
-	r.Get("/admin",
-		middlewares.SetUserData(userService, cfg),
-		middlewares.AdminOnly(userService, cfg),
-		func(c *fiber.Ctx) error {
+		fe.Get("/register", func(c *fiber.Ctx) error {
 			return c.Render(
-				"pages/admin",
-				handlers.RenderData(c, "Dashboard | Hotelku"),
+				Auth+"/register",
+				handlers.RenderData(c, "Buat Akun | Hotelku"),
 				Layout,
 			)
-		},
-	)
+		})
+
+		// Admin only
+		fe.Get("/admin",
+			middlewares.AdminOnly(userService, cfg),
+			func(c *fiber.Ctx) error {
+				return c.Render(
+					"pages/admin",
+					handlers.RenderData(c, "Dashboard | Hotelku"),
+					Layout,
+				)
+			},
+		)
+	}
+
 }

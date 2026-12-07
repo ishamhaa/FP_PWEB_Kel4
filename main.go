@@ -67,7 +67,7 @@ func main() {
 	userSvc := services.NewUserService(userRepo, cfg)
 	userHandler := handlers.NewUserHandler(userSvc, !cfg.App.Debug, "user")
 	routes.RegisterViewRoutes(app, cfg, userSvc)
-	routes.RegisterAPIV1Routes(app, userHandler)
+	routes.RegisterAPIRoutes(app, userHandler)
 
 	log.Printf("%s is running at http://%s", cfg.App.Name, cfg.App.Address())
 	log.Fatal(app.Listen(cfg.App.Address()))
