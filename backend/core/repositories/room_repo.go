@@ -8,6 +8,7 @@ import (
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/pkg/utils"
 	"github.com/google/uuid"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 )
 
 type RoomRepo struct {
@@ -19,27 +20,79 @@ func NewRoomRepo(db *gorm.DB) *RoomRepo {
 }
 
 func (r *RoomRepo) Create(rm *entities.Room) error {
-	return r.db.Create(rm).Error
+	return r.db.Clauses(clause.Returning{}).Create(rm).Error
 }
 
-func (r *RoomRepo) FindAll(limit, page int) ([]entities.Room, int64, error) {
-	rooms := []entities.Room{}
+func (r *RoomRepo) FindAll(limit, page int, categoryName string) ([]*entities.Room, int64, error) {
+	rooms := []*entities.Room{}
 	var total int64
-	err := r.db.Model(&entities.Room{}).Count(&total).Error
+
+	query := r.db.Model(&entities.Room{})
+
+	if categoryName != "" {
+		query = query.
+			Joins("JOIN categories ON categories.id = rooms.category_id").
+			Where("categories.name ILIKE ?", categoryName+"%")
+	}
+
+	// Count total data berdasarkan filter menggunakan gorm.session
+	if err := query.Session(&gorm.Session{}).Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+
+	err := query.
+		Session(&gorm.Session{}).
+		Order("rooms.id DESC").
+		Limit(limit).
+		Offset(utils.GetOffset(limit, page)).
+		Preload("Category").
+		Find(&rooms).Error
+
 	if err != nil {
 		return nil, 0, err
 	}
 
-	err = r.db.Order("id DESC").Limit(limit).Offset(utils.GetOffset(limit, page)).Find(&rooms).Error
-	if err != nil {
-		return nil, 0, err
-	}
 	return rooms, total, nil
 }
 
 func (r *RoomRepo) FindByID(id uuid.UUID) (*entities.Room, error) {
 	var room entities.Room
-	err := r.db.Where("id = ?", id).First(&room).Error
+	err := r.db.Where("id = ?", id).Preload("Category").First(&room).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, models.ErrNotFound
+		}
+		return nil, err
+	}
+	return &room, nil
+}
+
+func (r *RoomRepo) FindByCategoryName(categoryName string) ([]entities.Room, int64, error) {
+	rooms := []entities.Room{}
+	var total int64
+
+	query := r.db.
+		Model(&entities.Room{}).
+		Joins("JOIN categories ON categories.id = rooms.categories_id").
+		Where("categories.name = ?", categoryName)
+
+	err := query.Count(&total).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	err = query.Order("rooms.room_number ASC").Find(&rooms).Error
+
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return rooms, total, nil
+}
+
+func (r *RoomRepo) FindByRoomNumber(roomNumber int) (*entities.Room, error) {
+	var room entities.Room
+	err := r.db.Where("room_number = ?", roomNumber).Preload("Category").First(&room).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, models.ErrNotFound

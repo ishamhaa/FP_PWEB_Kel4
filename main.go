@@ -63,11 +63,19 @@ func main() {
 	app.Static("/images", "./frontend/public/images")
 
 	db := database.Connect(cfg)
+
+	// user
 	userRepo := repositories.NewUserRepo(db)
 	userSvc := services.NewUserService(userRepo, cfg)
 	userHandler := handlers.NewUserHandler(userSvc, !cfg.App.Debug, "user")
+
+	// rooms
+	roomRepo := repositories.NewRoomRepo(db)
+	roomSvc := services.NewRoomService(roomRepo)
+	roomHandler := handlers.NewRoomHandler(roomSvc, "rooms")
+
 	routes.RegisterViewRoutes(app, cfg, userSvc)
-	routes.RegisterAPIRoutes(app, userHandler)
+	routes.RegisterAPIRoutes(app, userHandler, roomHandler, userSvc, cfg)
 
 	log.Printf("%s is running at http://%s", cfg.App.Name, cfg.App.Address())
 	log.Fatal(app.Listen(cfg.App.Address()))

@@ -210,7 +210,7 @@ func seedRooms(db *gorm.DB, items []SeedRoom, categoryIDs map[string]uuid.UUID) 
 			RoomStatus:   r.RoomStatus,
 			PricePerDay:  r.PricePerDay,
 			ThumbnailUrl: r.ThumbnailUrl,
-			CategoriesID: catID,
+			CategoryID:   catID,
 		}
 		if err := db.Create(&room).Error; err != nil {
 			return nil, fmt.Errorf("buat room %d: %w", r.RoomNumber, err)
