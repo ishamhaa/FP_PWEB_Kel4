@@ -42,6 +42,12 @@ Linux:
 cp .env.example .env
 ```
 
+3. Download modul go:
+
+```bash
+go mod download
+```
+
 3. Jalankan makefile dan waktunya ngoding!
 
 ## Script Makefile
@@ -70,3 +76,10 @@ make air
 ## Informasi Selanjutnya
 
 Info selanjutnya akan ada di [docs](./docs/)
+
+api `POST /api/v1/auth/login` -> user_handler.go -> user_service.go -> user_repo.go
+
+{
+"identity" : "admin"
+"password": "Admin12345"
+}

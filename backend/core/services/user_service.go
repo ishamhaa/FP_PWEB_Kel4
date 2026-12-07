@@ -89,6 +89,7 @@ func (s *UserService) Login(data dto.LoginPayload) (*dto.UserServiceResponse, st
 		return nil, "", "", err
 	}
 	return &dto.UserServiceResponse{
+		ID:       u.ID,
 		Username: u.Username,
 		Email:    u.Email,
 		Role:     u.Role,

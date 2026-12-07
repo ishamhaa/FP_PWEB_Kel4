@@ -97,7 +97,6 @@
         window.location.assign(redirectURL);
       } catch (err) {
         const response = err.response?.data;
-
         showError(response?.message);
       } finally {
         if (submitButton instanceof HTMLButtonElement) {

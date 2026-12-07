@@ -26,18 +26,21 @@ func (r *UserRepo) Create(u *entities.User) error {
 func (r *UserRepo) FindAll(limit, page int) ([]entities.User, int64, error) {
 	users := []entities.User{}
 	var total int64
-	err := r.db.Count(&total).Error
+	err := r.db.Model(&entities.User{}).Count(&total).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
 	err = r.db.Order("id DESC").Limit(limit).Offset(utils.GetOffset(limit, page)).Find(&users).Error
-	return users, total, err
+	if err != nil {
+		return nil, 0, err
+	}
+	return users, total, nil
 }
 
 func (r *UserRepo) FindByID(id uuid.UUID) (*entities.User, error) {
 	var user entities.User
-	err := r.db.Where("ID = ?", id).First(&user).Error
+	err := r.db.Where("id = ?", id).First(&user).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, models.ErrNotFound
