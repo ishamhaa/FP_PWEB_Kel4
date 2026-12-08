@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content="{{ .CSRFToken }}" />
+    <title>{{ .Title }}</title>
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/axios@1.20.0/dist/axios.min.js"
+    ></script>
+    <style>
+      :root {
+        --bg: #eef3f2;
+        --surface: #fff;
+        --ink: #102b2a;
+        --muted: #5d7270;
+        --line: #d2dedc;
+        --accent: #0f5c57;
+        --on-accent: #fff;
+        --code: #f4f8f7;
+        --ok: #18794e;
+        --warn: #9a6700;
+        --err: #c0392b;
+        --info: #2563a8;
+        --brass: #a9772a;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a1817;
+          --surface: #112625;
+          --ink: #e3eeec;
+          --muted: #8fa9a6;
+          --line: #244240;
+          --accent: #4fc3b8;
+          --on-accent: #0a1817;
+          --code: #0c1f1e;
+          --ok: #4ade9d;
+          --warn: #e3b341;
+          --err: #f2877a;
+          --info: #79b4f0;
+          --brass: #e0b36a;
+          color-scheme: dark;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          14px/1.5 system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 20px 16px 48px;
+      }
+      h1 {
+        font-size: 19px;
+        margin: 0 0 14px;
+        font-weight: 650;
+      }
+      h2 {
+        font-size: 14px;
+        margin: 0 0 10px;
+        font-weight: 650;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 16px;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 16px;
+        margin-top: 16px;
+      }
+      @media (max-width: 880px) {
+        .cols {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .muted {
+        color: var(--muted);
+      }
+      label {
+        display: block;
+        font-size: 12.5px;
+        color: var(--muted);
+        margin: 12px 0 4px;
+      }
+      input[type="text"],
+      select,
+      textarea {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--code);
+        color: var(--ink);
+        font: inherit;
+      }
+      textarea {
+        font:
+          12.5px/1.5 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Consolas,
+          monospace;
+        resize: vertical;
+        min-height: 110px;
+      }
+      textarea:disabled {
+        opacity: 0.5;
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+      .btn {
+        padding: 8px 14px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--surface);
+        color: var(--ink);
+        font: inherit;
+        cursor: pointer;
+      }
+      .btn:hover {
+        border-color: var(--accent);
+      }
+      .btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+        font-weight: 600;
+      }
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .btn.sm {
+        padding: 3px 9px;
+        font-size: 12.5px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .url-row {
+        display: grid;
+        grid-template-columns: 110px minmax(0, 1fr);
+        gap: 8px;
+      }
+      .opts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 18px;
+        margin-top: 14px;
+      }
+      .opts label {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        margin: 0;
+        color: var(--ink);
+      }
+      .preview {
+        margin-top: 8px;
+        font:
+          12.5px ui-monospace,
+          Menlo,
+          Consolas,
+          monospace;
+        color: var(--muted);
+        word-break: break-all;
+      }
+      .msg {
+        font-size: 12.5px;
+        min-height: 18px;
+        margin-top: 4px;
+      }
+      .msg.bad {
+        color: var(--err);
+      }
+      .msg.good {
+        color: var(--ok);
+      }
+      /* auth */
+      .auth-head {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: var(--accent);
+        color: var(--on-accent);
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 18px;
+      }
+      .auth-name {
+        font-size: 17px;
+        font-weight: 650;
+        line-height: 1.2;
+      }
+      .auth-head .grow {
+        flex: 1;
+      }
+      .pill {
+        display: inline-block;
+        padding: 1px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        border: 1px solid currentColor;
+      }
+      .pill.ok {
+        color: var(--ok);
+      }
+      .pill.off {
+        color: var(--muted);
+      }
+      .fields {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 12px 20px;
+        margin: 14px 0 0;
+      }
+      .fields dt {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .fields dd {
+        margin: 0;
+        font-weight: 550;
+        word-break: break-all;
+      }
+      .toks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 18px;
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+      }
+      .tok {
+        font:
+          12px ui-monospace,
+          Menlo,
+          Consolas,
+          monospace;
+        color: var(--muted);
+      }
+      .tok.on {
+        color: var(--ok);
+      }
+      .stale {
+        margin-top: 12px;
+        padding: 8px 12px;
+        border: 1px solid var(--brass);
+        border-radius: 6px;
+        color: var(--brass);
+      }
+      /* response */
+      .chip {
+        display: inline-block;
+        padding: 1px 9px;
+        border-radius: 999px;
+        border: 1px solid currentColor;
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+      .chip.ok {
+        color: var(--ok);
+      }
+      .chip.info {
+        color: var(--info);
+      }
+      .chip.warn {
+        color: var(--warn);
+      }
+      .chip.err {
+        color: var(--err);
+      }
+      .stats {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 10px;
+        font-size: 12.5px;
+      }
+      .tabs {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 8px;
+      }
+      .tabs button {
+        padding: 4px 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--muted);
+        font: inherit;
+        cursor: pointer;
+      }
+      .tabs button[aria-selected="true"] {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--on-accent);
+      }
+      pre {
+        margin: 0;
+        padding: 12px;
+        background: var(--code);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        overflow: auto;
+        max-height: 520px;
+        font:
+          12.5px/1.55 ui-monospace,
+          SFMono-Regular,
+          Menlo,
+          Consolas,
+          monospace;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .k {
+        color: var(--accent);
+      }
+      .s {
+        color: var(--ok);
+      }
+      .n {
+        color: var(--info);
+      }
+      .b {
+        color: var(--brass);
+      }
+      .log {
+        margin-top: 10px;
+        font:
+          12px ui-monospace,
+          Menlo,
+          Consolas,
+          monospace;
+        color: var(--muted);
+        max-height: 90px;
+        overflow: auto;
+      }
+      .hist {
+        list-style: none;
+        margin: 8px 0 0;
+        padding: 0;
+        display: grid;
+        gap: 4px;
+      }
+      .hist button {
+        width: 100%;
+        text-align: left;
+        padding: 5px 8px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--ink);
+        font:
+          12.5px ui-monospace,
+          Menlo,
+          Consolas,
+          monospace;
+        cursor: pointer;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .hist button:hover {
+        border-color: var(--accent);
+      }
+    </style>
+  </head>
+  <body
+    data-user-id="{{ .UserID }}"
+    data-username="{{ .Username }}"
+    data-email="{{ .UserEmail }}"
+    data-phone-num="{{ .UserNoTelp }}"
+    data-role="{{ .UserRole }}"
+    data-is-authed="{{ .IsAuthed }}"
+  >
+    <div class="wrap">
+      <h1>API Tester</h1>
+
+      <section class="card" aria-label="Status auth">
+        <div class="auth-head">
+          <div class="avatar" id="avatar">G</div>
+          <div>
+            <div class="auth-name" id="authName">Guest</div>
+            <span class="pill off" id="authPill">Belum login</span>
+          </div>
+          <span class="grow"></span>
+          <button class="btn sm" id="toggleJson" type="button">
+            Lihat JSON
+          </button>
+        </div>
+        <dl class="fields">
+          <div>
+            <dt>ID</dt>
+            <dd id="f_id">—</dd>
+          </div>
+          <div>
+            <dt>Username</dt>
+            <dd id="f_username">—</dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd id="f_email">—</dd>
+          </div>
+          <div>
+            <dt>No. telp</dt>
+            <dd id="f_no_telp">—</dd>
+          </div>
+          <div>
+            <dt>Role</dt>
+            <dd id="f_role">—</dd>
+          </div>
+        </dl>
+        <div class="toks">
+          <span class="tok">access_token: <span id="tokAccess"></span></span>
+          <span class="tok">refresh_token: <span id="tokRefresh"></span></span>
+          <span class="tok">csrf_token: <span id="tokCsrf"></span></span>
+        </div>
+        <div class="stale" id="stale" hidden>
+          Status auth dirender server saat halaman dimuat. Muat ulang untuk
+          melihat perubahan login atau logout.
+          <button class="btn sm" id="reload" type="button">Muat ulang</button>
+        </div>
+        <pre id="authJson" hidden style="margin-top: 12px"></pre>
+      </section>
+
+      <div class="cols">
+        <section class="card" aria-label="Request">
+          <h2>Request</h2>
+
+          <label for="base">Base URL</label>
+          <input
+            type="text"
+            id="base"
+            placeholder="http://10.127.0.1"
+            autocomplete="off"
+            spellcheck="false"
+          />
+
+          <label for="path">URL API</label>
+          <div class="url-row">
+            <select id="method" aria-label="Method">
+              <option>GET</option>
+              <option>POST</option>
+              <option>PUT</option>
+              <option>PATCH</option>
+              <option>DELETE</option>
+              <option>HEAD</option>
+              <option>OPTIONS</option>
+            </select>
+            <input
+              type="text"
+              id="path"
+              placeholder="/api/v1/..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <div class="preview" id="preview"></div>
+
+          <label for="payload">Payload JSON</label>
+          <textarea
+            id="payload"
+            spellcheck="false"
+            placeholder='{ "key": "value" }'
+          ></textarea>
+          <div class="row" style="margin-top: 4px">
+            <button class="btn sm" id="format" type="button">
+              Rapikan JSON
+            </button>
+            <span class="msg" id="pMsg"></span>
+          </div>
+
+          <label for="headers">Header tambahan (JSON, opsional)</label>
+          <textarea
+            id="headers"
+            spellcheck="false"
+            style="min-height: 56px"
+            placeholder='{ "X-Custom": "value" }'
+          ></textarea>
+
+          <label for="refreshPath">URL refresh token</label>
+          <input
+            type="text"
+            id="refreshPath"
+            autocomplete="off"
+            spellcheck="false"
+          />
+
+          <div class="opts">
+            <label
+              ><input type="checkbox" id="cred" /> Kirim cookie
+              (withCredentials)</label
+            >
+            <label
+              ><input type="checkbox" id="autoCsrf" /> Sisipkan CSRF
+              otomatis</label
+            >
+            <label
+              ><input type="checkbox" id="autoRefresh" /> Auto refresh saat
+              401</label
+            >
+          </div>
+
+          <div class="row" style="margin-top: 16px">
+            <button class="btn primary" id="send" type="button">Kirim</button>
+            <button class="btn" id="cancel" type="button" hidden>
+              Batalkan
+            </button>
+            <button class="btn" id="testRefresh" type="button">
+              Tes refresh
+            </button>
+            <span class="muted" style="font-size: 12.5px">Ctrl + Enter</span>
+          </div>
+          <div class="msg bad" id="reqErr" role="alert"></div>
+
+          <h2 style="margin-top: 18px">Riwayat</h2>
+          <ul class="hist" id="hist"></ul>
+          <button
+            class="btn sm"
+            id="clearHist"
+            type="button"
+            style="margin-top: 8px"
+          >
+            Hapus riwayat
+          </button>
+        </section>
+
+        <section class="card" aria-label="Response">
+          <h2>Response</h2>
+          <div class="stats">
+            <span class="chip" id="rStatus" hidden></span>
+            <span id="rTime" class="muted"></span>
+            <span id="rSize" class="muted"></span>
+            <span
+              id="rFlags"
+              class="pill"
+              hidden
+              style="color: var(--brass)"
+            ></span>
+            <span class="grow" style="flex: 1"></span>
+            <button class="btn sm" id="copy" type="button">Salin body</button>
+          </div>
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" id="tabBody" aria-selected="true">
+              Body
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tabHeaders"
+              aria-selected="false"
+            >
+              Header
+            </button>
+          </div>
+          <pre
+            id="rBody"
+          ><span class="muted">Kirim request untuk melihat response di sini.</span></pre>
+          <pre id="rHeaders" hidden></pre>
+          <div class="log" id="log" aria-live="polite"></div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      window.addEventListener("DOMContentLoaded", function () {
+        "use strict";
+
+        // Ubah di sini bila nama cookie / header di server berbeda.
+        var CONFIG = {
+          refreshPath: "/api/v1/auth/refresh",
+          csrfHeader: "X-CSRF-Token",
+          cookies: {
+            access: "access_token",
+            refresh: "refresh_token",
+            csrf: "csrf_token",
+          },
+          timeout: 30000,
+        };
+        var SAFE = ["get", "head", "options"];
+        var NOBODY = ["get", "head"];
+        var AUTH_URL = /\/auth\/(login|refresh)(\?|$)/i;
+
+        var $ = function (id) {
+          return document.getElementById(id);
+        };
+        var store = {
+          get: function (k, d) {
+            try {
+              var v = localStorage.getItem(k);
+              return v === null ? d : JSON.parse(v);
+            } catch (e) {
+              return d;
+            }
+          },
+          set: function (k, v) {
+            try {
+              localStorage.setItem(k, JSON.stringify(v));
+            } catch (e) {}
+          },
+        };
+        function esc(s) {
+          return String(s)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+        }
+
+        /* ---------- cookie & csrf ---------- */
+        function readCookie(name) {
+          var parts = document.cookie ? document.cookie.split("; ") : [];
+          for (var i = 0; i < parts.length; i++) {
+            var idx = parts[i].indexOf("=");
+            if (parts[i].slice(0, idx) === name) {
+              var raw = parts[i].slice(idx + 1);
+              try {
+                return decodeURIComponent(raw);
+              } catch (e) {
+                return raw;
+              }
+            }
+          }
+          return "";
+        }
+        function metaCsrf() {
+          var m = document.querySelector('meta[name="csrf-token"]');
+          return m ? m.getAttribute("content") || "" : "";
+        }
+        // Cookie lebih baru dari meta (meta hanya snapshot saat halaman dirender).
+        function getCsrf() {
+          return readCookie(CONFIG.cookies.csrf) || metaCsrf();
+        }
+
+        /* ---------- status auth ---------- */
+        var ds = document.body.dataset;
+        var authed = ds.isAuthed === "true";
+        var user = {
+          id: ds.userId || "",
+          username: ds.username || "",
+          email: ds.email || "",
+          no_telp: ds.phoneNum || "",
+          role: ds.role || "",
+        };
+
+        function renderAuth() {
+          var name = authed ? user.username || "User" : "Guest";
+          $("authName").textContent = name;
+          $("avatar").textContent = name.charAt(0).toUpperCase();
+          var pill = $("authPill");
+          pill.textContent = authed ? "Login" : "Belum login";
+          pill.className = "pill " + (authed ? "ok" : "off");
+          ["id", "username", "email", "no_telp", "role"].forEach(function (k) {
+            $("f_" + k).textContent = authed && user[k] ? user[k] : "—";
+          });
+          $("authJson").textContent = JSON.stringify(
+            { data: { user: authed ? user : null }, meta: null },
+            null,
+            2,
+          );
+        }
+        function mask(t) {
+          return t.length > 10 ? t.slice(0, 4) + "…" + t.slice(-4) : "••••";
+        }
+        function setTok(id, val, src) {
+          var el = $(id);
+          el.textContent = val
+            ? "terbaca " + mask(val) + " (" + src + ")"
+            : "tidak terbaca JS";
+          el.parentNode.className = "tok" + (val ? " on" : "");
+          el.parentNode.title = val
+            ? ""
+            : "Kemungkinan HttpOnly, atau belum diset server";
+        }
+        function renderTokens() {
+          var c = readCookie(CONFIG.cookies.csrf),
+            m = metaCsrf();
+          setTok("tokCsrf", c || m, c ? "cookie" : "meta");
+          setTok("tokAccess", readCookie(CONFIG.cookies.access), "cookie");
+          setTok("tokRefresh", readCookie(CONFIG.cookies.refresh), "cookie");
+        }
+
+        /* ---------- helpers URL ---------- */
+        function resolveUrl(base, path) {
+          base = (base || "").trim();
+          path = (path || "").trim();
+          if (/^https?:\/\//i.test(path)) return path;
+          if (base && !/^https?:\/\//i.test(base)) base = "http://" + base;
+          return (
+            base.replace(/\/+$/, "") +
+            (path && path.charAt(0) !== "/" ? "/" : "") +
+            path
+          );
+        }
+        function updatePreview() {
+          $("preview").textContent =
+            $("method").value +
+            " " +
+            resolveUrl($("base").value, $("path").value);
+        }
+
+        /* ---------- settings & riwayat ---------- */
+        var origin =
+          location.origin && location.origin !== "null" ? location.origin : "";
+        var saved = store.get("apitester.settings", {});
+        $("base").value = saved.base || origin;
+        $("refreshPath").value = saved.refreshPath || CONFIG.refreshPath;
+        $("cred").checked = saved.cred !== false;
+        $("autoCsrf").checked = saved.autoCsrf !== false;
+        $("autoRefresh").checked = saved.autoRefresh !== false;
+        function saveSettings() {
+          store.set("apitester.settings", {
+            base: $("base").value,
+            refreshPath: $("refreshPath").value,
+            cred: $("cred").checked,
+            autoCsrf: $("autoCsrf").checked,
+            autoRefresh: $("autoRefresh").checked,
+          });
+        }
+
+        var history = store.get("apitester.history", []);
+        function renderHistory() {
+          var ul = $("hist");
+          ul.innerHTML = "";
+          if (!history.length) {
+            var li0 = document.createElement("li");
+            li0.className = "muted";
+            li0.textContent = "Belum ada request.";
+            ul.appendChild(li0);
+            return;
+          }
+          history.forEach(function (h) {
+            var li = document.createElement("li"),
+              b = document.createElement("button");
+            b.type = "button";
+            b.textContent = h.m + " " + h.p;
+            b.title = h.base + h.p;
+            b.addEventListener("click", function () {
+              $("base").value = h.base;
+              $("method").value = h.m;
+              $("path").value = h.p;
+              $("payload").value = h.body || "";
+              $("headers").value = h.headers || "";
+              syncMethod();
+              validatePayload();
+              updatePreview();
+              saveSettings();
+            });
+            li.appendChild(b);
+            ul.appendChild(li);
+          });
+        }
+        function pushHistory() {
+          var item = {
+            m: $("method").value,
+            base: $("base").value,
+            p: $("path").value,
+            body: $("payload").value,
+            headers: $("headers").value,
+          };
+          history = history.filter(function (h) {
+            return !(
+              h.m === item.m &&
+              h.base === item.base &&
+              h.p === item.p &&
+              h.body === item.body
+            );
+          });
+          history.unshift(item);
+          history = history.slice(0, 10);
+          store.set("apitester.history", history);
+          renderHistory();
+        }
+
+        /* ---------- payload ---------- */
+        function setMsg(id, text, bad) {
+          var el = $(id);
+          el.textContent = text;
+          el.className = "msg " + (text ? (bad ? "bad" : "good") : "");
+        }
+        function validatePayload() {
+          var v = $("payload").value.trim();
+          if (!v || $("payload").disabled) return setMsg("pMsg", "");
+          try {
+            JSON.parse(v);
+            setMsg("pMsg", "JSON valid", false);
+          } catch (e) {
+            setMsg("pMsg", e.message, true);
+          }
+        }
+        function syncMethod() {
+          var nobody = NOBODY.indexOf($("method").value.toLowerCase()) !== -1;
+          $("payload").disabled = nobody;
+          $("payload").placeholder = nobody
+            ? "Method " + $("method").value + " tidak mengirim body."
+            : '{ "key": "value" }';
+          validatePayload();
+        }
+
+        /* ---------- axios ---------- */
+        var http,
+          refreshHttp,
+          refreshing = null,
+          retried = false,
+          refreshFailed = false;
+
+        function log(line) {
+          var el = $("log");
+          el.textContent +=
+            new Date().toLocaleTimeString() + "  " + line + "\n";
+          el.scrollTop = el.scrollHeight;
+        }
+        function attachCsrf(cfg) {
+          if (
+            $("autoCsrf").checked &&
+            SAFE.indexOf((cfg.method || "get").toLowerCase()) === -1
+          ) {
+            var t = getCsrf();
+            if (t) cfg.headers.set(CONFIG.csrfHeader, t);
+          }
+          return cfg;
+        }
+        // Satu promise refresh dipakai bersama oleh semua request yang kena 401.
+        function doRefresh(withCreds) {
+          if (!refreshing) {
+            var url = resolveUrl($("base").value, $("refreshPath").value);
+            log("401, refresh ke " + url);
+            refreshing = refreshHttp
+              .post(url, null, { withCredentials: withCreds })
+              .then(
+                function () {
+                  log("refresh berhasil");
+                  renderTokens();
+                },
+                function (e) {
+                  log(
+                    "refresh gagal " +
+                      (e.response
+                        ? "(" + e.response.status + ")"
+                        : ": " + e.message),
+                  );
+                  throw e;
+                },
+              );
+            var clear = function () {
+              refreshing = null;
+            };
+            refreshing.then(clear, clear);
+          }
+          return refreshing;
+        }
+
+        if (window.axios) {
+          http = axios.create({ timeout: CONFIG.timeout });
+          refreshHttp = axios.create({ timeout: CONFIG.timeout });
+          http.interceptors.request.use(attachCsrf);
+          refreshHttp.interceptors.request.use(attachCsrf);
+          http.interceptors.response.use(null, function (err) {
+            var cfg = err.config;
+            if (
+              !$("autoRefresh").checked ||
+              !cfg ||
+              cfg._retry ||
+              retried ||
+              !err.response ||
+              err.response.status !== 401 ||
+              AUTH_URL.test(cfg.url || "")
+            ) {
+              return Promise.reject(err);
+            }
+            cfg._retry = true;
+            retried = true;
+            return doRefresh(cfg.withCredentials).then(
+              function () {
+                return http(cfg);
+              },
+              function () {
+                refreshFailed = true;
+                return Promise.reject(err);
+              },
+            );
+          });
+        }
+
+        /* ---------- tampil response ---------- */
+        var lastBody = "",
+          current = null;
+        function highlight(json) {
+          return esc(json).replace(
+            /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+            function (m) {
+              var c = "n";
+              if (m.charAt(0) === '"') c = /:$/.test(m) ? "k" : "s";
+              else if (/true|false|null/.test(m)) c = "b";
+              return '<span class="' + c + '">' + m + "</span>";
+            },
+          );
+        }
+        function fmtSize(n) {
+          return n < 1024 ? n + " B" : (n / 1024).toFixed(1) + " KB";
+        }
+        function setStatus(text, cls) {
+          var s = $("rStatus");
+          s.hidden = false;
+          s.textContent = text;
+          s.className = "chip " + cls;
+        }
+        function setFlags() {
+          var f = [];
+          if (retried) f.push("retry setelah refresh");
+          if (refreshFailed) f.push("refresh gagal");
+          var el = $("rFlags");
+          el.hidden = !f.length;
+          el.textContent = f.join(", ");
+        }
+        function showResponse(res, ms) {
+          var text =
+            typeof res.data === "string"
+              ? res.data
+              : res.data == null
+                ? ""
+                : JSON.stringify(res.data);
+          var s = res.status;
+          setStatus(
+            s + (res.statusText ? " " + res.statusText : ""),
+            s < 300 ? "ok" : s < 400 ? "info" : s < 500 ? "warn" : "err",
+          );
+          $("rTime").textContent = ms + " ms";
+          $("rSize").textContent = fmtSize(new Blob([text]).size);
+          setFlags();
+          var pretty = text,
+            isJson = false;
+          try {
+            if (text.trim()) {
+              pretty = JSON.stringify(JSON.parse(text), null, 2);
+              isJson = true;
+            }
+          } catch (e) {}
+          lastBody = pretty;
+          if (!text)
+            $("rBody").innerHTML = '<span class="muted">(body kosong)</span>';
+          else if (isJson && pretty.length < 300000)
+            $("rBody").innerHTML = highlight(pretty);
+          else $("rBody").textContent = pretty;
+          var h =
+            res.headers && res.headers.toJSON
+              ? res.headers.toJSON()
+              : res.headers || {};
+          $("rHeaders").textContent =
+            Object.keys(h)
+              .map(function (k) {
+                return k + ": " + h[k];
+              })
+              .join("\n") || "(tidak ada header yang terbaca)";
+        }
+        function showFailure(err, ms) {
+          var cancelled = window.axios && axios.isCancel(err);
+          lastBody = "";
+          setStatus(
+            cancelled ? "Dibatalkan" : "Gagal",
+            cancelled ? "warn" : "err",
+          );
+          $("rTime").textContent = ms + " ms";
+          $("rSize").textContent = "";
+          setFlags();
+          $("rBody").textContent = cancelled
+            ? "Request dibatalkan."
+            : (err.code === "ECONNABORTED"
+                ? "Timeout setelah " + CONFIG.timeout / 1000 + " detik."
+                : err.message) +
+              (cancelled
+                ? ""
+                : "\n\nPeriksa: server menyala, URL benar, CORS (Allow-Credentials dan origin eksplisit), dan mixed content (https ke http).");
+          $("rHeaders").textContent = "";
+        }
+        function setLoading(on) {
+          $("send").disabled = on;
+          $("send").textContent = on ? "Mengirim…" : "Kirim";
+          $("cancel").hidden = !on;
+        }
+
+        /* ---------- kirim ---------- */
+        function send() {
+          $("reqErr").textContent = "";
+          if (!http) {
+            $("reqErr").textContent =
+              "Axios belum termuat. Periksa koneksi ke CDN.";
+            return;
+          }
+          var method = $("method").value,
+            path = $("path").value.trim();
+          if (!path) {
+            $("reqErr").textContent = "Isi URL API dulu.";
+            $("path").focus();
+            return;
+          }
+
+          var headers = {},
+            rawH = $("headers").value.trim();
+          if (rawH) {
+            try {
+              headers = JSON.parse(rawH);
+              if (
+                !headers ||
+                typeof headers !== "object" ||
+                Array.isArray(headers)
+              )
+                throw new Error("harus berupa object");
+            } catch (e) {
+              $("reqErr").textContent = "Header tidak valid: " + e.message;
+              return;
+            }
+          }
+          var data,
+            rawP = $("payload").value.trim();
+          if (NOBODY.indexOf(method.toLowerCase()) === -1 && rawP) {
+            try {
+              JSON.parse(rawP);
+            } catch (e) {
+              $("reqErr").textContent =
+                "Payload bukan JSON valid: " + e.message;
+              return;
+            }
+            data = rawP;
+            if (
+              !Object.keys(headers).some(function (k) {
+                return k.toLowerCase() === "content-type";
+              })
+            )
+              headers["Content-Type"] = "application/json";
+          }
+          if (
+            !Object.keys(headers).some(function (k) {
+              return k.toLowerCase() === "accept";
+            })
+          )
+            headers.Accept = "application/json";
+
+          retried = false;
+          refreshFailed = false;
+          $("log").textContent = "";
+          var ctrl = new AbortController();
+          current = ctrl;
+          var t0 = performance.now();
+          setLoading(true);
+          http
+            .request({
+              url: resolveUrl($("base").value, path),
+              method: method,
+              headers: headers,
+              data: data,
+              withCredentials: $("cred").checked,
+              signal: ctrl.signal,
+              responseType: "text",
+              transformResponse: [
+                function (d) {
+                  return d;
+                },
+              ],
+            })
+            .then(
+              function (res) {
+                showResponse(res, Math.round(performance.now() - t0));
+                if (AUTH_URL.test(path) || /\/auth\/logout/i.test(path))
+                  $("stale").hidden = false;
+              },
+              function (err) {
+                var ms = Math.round(performance.now() - t0);
+                if (err.response) showResponse(err.response, ms);
+                else showFailure(err, ms);
+              },
+            )
+            .then(function () {
+              setLoading(false);
+              current = null;
+              renderTokens();
+              pushHistory();
+            });
+        }
+
+        /* ---------- event ---------- */
+        ["base", "path", "refreshPath"].forEach(function (id) {
+          $(id).addEventListener("input", function () {
+            updatePreview();
+            saveSettings();
+          });
+        });
+        ["cred", "autoCsrf", "autoRefresh"].forEach(function (id) {
+          $(id).addEventListener("change", saveSettings);
+        });
+        $("method").addEventListener("change", function () {
+          syncMethod();
+          updatePreview();
+        });
+        $("payload").addEventListener("input", validatePayload);
+        $("format").addEventListener("click", function () {
+          try {
+            $("payload").value = JSON.stringify(
+              JSON.parse($("payload").value),
+              null,
+              2,
+            );
+            validatePayload();
+          } catch (e) {
+            setMsg("pMsg", e.message, true);
+          }
+        });
+        $("send").addEventListener("click", send);
+        $("cancel").addEventListener("click", function () {
+          if (current) current.abort();
+        });
+        $("testRefresh").addEventListener("click", function () {
+          $("method").value = "POST";
+          $("path").value = $("refreshPath").value;
+          $("payload").value = "";
+          syncMethod();
+          updatePreview();
+          send();
+        });
+        document.addEventListener("keydown", function (e) {
+          if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+            e.preventDefault();
+            if (!$("send").disabled) send();
+          }
+        });
+        $("tabBody").addEventListener("click", function () {
+          tab(true);
+        });
+        $("tabHeaders").addEventListener("click", function () {
+          tab(false);
+        });
+        function tab(body) {
+          $("rBody").hidden = !body;
+          $("rHeaders").hidden = body;
+          $("tabBody").setAttribute("aria-selected", body);
+          $("tabHeaders").setAttribute("aria-selected", !body);
+        }
+        $("copy").addEventListener("click", function () {
+          var b = $("copy");
+          function done(t) {
+            b.textContent = t;
+            setTimeout(function () {
+              b.textContent = "Salin body";
+            }, 1400);
+          }
+          if (navigator.clipboard)
+            navigator.clipboard.writeText(lastBody).then(
+              function () {
+                done("Tersalin");
+              },
+              function () {
+                done("Gagal menyalin");
+              },
+            );
+          else done("Tidak didukung");
+        });
+        $("toggleJson").addEventListener("click", function () {
+          var pre = $("authJson");
+          pre.hidden = !pre.hidden;
+          this.textContent = pre.hidden ? "Lihat JSON" : "Sembunyikan JSON";
+        });
+        $("reload").addEventListener("click", function () {
+          location.reload();
+        });
+        $("clearHist").addEventListener("click", function () {
+          history = [];
+          store.set("apitester.history", history);
+          renderHistory();
+        });
+
+        renderAuth();
+        renderTokens();
+        renderHistory();
+        syncMethod();
+        updatePreview();
+        if (!window.axios)
+          $("reqErr").textContent =
+            "Axios belum termuat. Periksa koneksi ke CDN.";
+      });
+    </script>
+  </body>
+</html>

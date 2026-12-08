@@ -17,9 +17,13 @@ func RegisterViewRoutes(
 	r fiber.Router,
 	cfg *configs.Config,
 	userService *services.UserService,
+	userHandler *handlers.UserHandler,
 ) {
 	fe := r.Group("/", middlewares.SetUserData(userService, cfg))
 	{
+		fe.Get("/api-playground", func(c *fiber.Ctx) error {
+			return c.Render("playground/api", handlers.RenderData(c, "Api | Playground"))
+		})
 		fe.Get("/", func(c *fiber.Ctx) error {
 			return c.Render(
 				"pages/index",
@@ -29,7 +33,7 @@ func RegisterViewRoutes(
 		})
 
 		fe.Get("/login",
-			middlewares.RedirectIfAuthed(userService, cfg),
+			middlewares.RedirectIfAuthed(userHandler, userService, cfg),
 			func(c *fiber.Ctx) error {
 				return c.Render(
 					Auth+"/login",
@@ -49,7 +53,7 @@ func RegisterViewRoutes(
 
 		// Admin only
 		fe.Get("/admin",
-			middlewares.AdminOnly(userService, cfg),
+			middlewares.AdminOnly(userService, cfg, userHandler),
 			func(c *fiber.Ctx) error {
 				return c.Render(
 					"pages/admin",

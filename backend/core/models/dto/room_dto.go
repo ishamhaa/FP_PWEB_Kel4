@@ -25,7 +25,6 @@ type RoomPayload struct {
 }
 
 type RoomQueryParams struct {
-	Page     int    `query:"page" json:"-"`
-	Limit    int    `query:"limit" json:"-"`
+	QueryParamBase
 	Category string `query:"category" json:"category,omitempty"`
 }

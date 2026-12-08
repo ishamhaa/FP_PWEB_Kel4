@@ -35,6 +35,10 @@ func (r *UserRepo) FindAll(limit, page int) ([]entities.User, int64, error) {
 	if err != nil {
 		return nil, 0, err
 	}
+
+	if len(users) == 0 {
+		return nil, 0, models.ErrNotFound
+	}
 	return users, total, nil
 }
 
@@ -64,7 +68,7 @@ func (r *UserRepo) FindByEmailOrUsername(identity string) (*entities.User, error
 
 func (r *UserRepo) Replace(id uuid.UUID, data *entities.User) (*entities.User, error) {
 	var user entities.User
-	resp := r.db.Model(&user).Clauses(clause.Returning{}).Where("id = ?", id).Updates(data)
+	resp := r.db.Model(&user).Clauses(clause.Returning{}).Where("id = ?", id).Omit("id", "created_at").Updates(data)
 	err := resp.Error
 	if err != nil {
 		return nil, err

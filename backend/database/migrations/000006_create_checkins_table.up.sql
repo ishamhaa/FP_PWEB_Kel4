@@ -6,26 +6,26 @@ CREATE TABLE IF NOT EXISTS check_ins (
     name VARCHAR(255) NOT NULL,
     note TEXT NULL,
     reservation_duration INT NOT NULL,
-    users_id UUID NOT NULL,
-    rooms_id UUID NOT NULL,
-    payments_id UUID NOT NULL,
+    user_id UUID NOT NULL,
+    room_id UUID NOT NULL,
+    payment_id UUID NOT NULL,
     CONSTRAINT fk_check_ins_users
-        FOREIGN KEY (users_id)
+        FOREIGN KEY (user_id)
         REFERENCES users (id)
         ON UPDATE CASCADE
         ON DELETE RESTRICT,
     CONSTRAINT fk_check_ins_rooms
-        FOREIGN KEY (rooms_id)
+        FOREIGN KEY (room_id)
         REFERENCES rooms (id)
         ON UPDATE CASCADE
         ON DELETE RESTRICT,
     CONSTRAINT fk_check_ins_payments
-        FOREIGN KEY (payments_id)
+        FOREIGN KEY (payment_id)
         REFERENCES payments (id)
         ON UPDATE CASCADE
         ON DELETE RESTRICT
 );
 
-CREATE INDEX IF NOT EXISTS idx_check_ins_users_id ON check_ins (users_id);
-CREATE INDEX IF NOT EXISTS idx_check_ins_rooms_id ON check_ins (rooms_id);
-CREATE INDEX IF NOT EXISTS idx_check_ins_payments_id ON check_ins (payments_id);
+CREATE INDEX IF NOT EXISTS idx_check_ins_user_id ON check_ins (user_id);
+CREATE INDEX IF NOT EXISTS idx_check_ins_room_id ON check_ins (room_id);
+CREATE INDEX IF NOT EXISTS idx_check_ins_payment_id ON check_ins (payment_id);

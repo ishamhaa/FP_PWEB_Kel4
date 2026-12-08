@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/configs"
@@ -8,7 +9,6 @@ import (
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models/dto"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/services"
 	"github.com/gofiber/fiber/v2"
-	"github.com/google/uuid"
 )
 
 type UserHandler struct {
@@ -38,7 +38,7 @@ func (h *UserHandler) setAuthCookies(ctx *fiber.Ctx, access, refresh string) {
 	ctx.Cookie(&fiber.Cookie{
 		Name:     configs.JWTRefreshKey,
 		Value:    refresh,
-		Path:     "/auth/refresh",
+		Path:     "/",
 		MaxAge:   int(services.RefreshTTL.Seconds()),
 		HTTPOnly: true,
 		Secure:   h.secure,
@@ -60,7 +60,7 @@ func (h *UserHandler) clearAuthCookies(ctx *fiber.Ctx) {
 	ctx.Cookie(&fiber.Cookie{
 		Name:     configs.JWTRefreshKey,
 		Value:    "",
-		Path:     "/auth/refresh",
+		Path:     "/",
 		Expires:  past,
 		HTTPOnly: true,
 		Secure:   h.secure,
@@ -136,6 +136,7 @@ func (h *UserHandler) Login(ctx *fiber.Ctx) error {
 func (h *UserHandler) Refresh(ctx *fiber.Ctx) error {
 	token := ctx.Cookies(configs.JWTRefreshKey)
 	if token == "" {
+		fmt.Println("Errror jwt gak valid")
 		return Fail(ctx, fiber.StatusUnauthorized, models.ErrInvalidToken.Error())
 	}
 	access, refresh, err := h.svc.Refresh(token)
@@ -153,10 +154,10 @@ func (h *UserHandler) Logout(ctx *fiber.Ctx) error {
 }
 
 func (h *UserHandler) Me(ctx *fiber.Ctx) error {
-	userID := ctx.Locals(configs.CtxUserIDKey).(uuid.UUID)
-	u, err := h.svc.GetUser(userID)
+	user := GetUserFromLocals(ctx)
+	u, err := h.svc.GetUser(user.ID)
 	if err != nil {
 		return handleError(ctx, err)
 	}
-	return Success(ctx, fiber.StatusOK, h.msg.IndexSuccess(userID), u, nil)
+	return Success(ctx, fiber.StatusOK, h.msg.IndexSuccess(user.ID), u, nil)
 }

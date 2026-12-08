@@ -8,10 +8,13 @@ func CalcTotalPage(total int64, limit int) int {
 }
 
 func PageAndLimit(page, limit int) (int, int) {
-	p := 1
-	l := 10
-	if limit <= 0 || limit > 100 || page <= 0 {
-		return p, l
+	p := page
+	l := limit
+	if limit <= 0 || limit > 100 {
+		l = 10
 	}
-	return page, limit
+	if page <= 0 {
+		p = 1
+	}
+	return p, l
 }

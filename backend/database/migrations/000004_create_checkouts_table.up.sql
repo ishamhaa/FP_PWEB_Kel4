@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS check_outs (
     deleted_at TIMESTAMPTZ NULL,
     note TEXT NULL,
     rooms_id UUID NOT NULL,
+    days_late INT DEFAULT 0 NOT NULL,
     CONSTRAINT fk_check_outs_rooms
         FOREIGN KEY (rooms_id)
         REFERENCES rooms (id)

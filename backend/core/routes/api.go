@@ -10,21 +10,48 @@ import (
 
 var URLV1 string = "/api/v1"
 
-func RegisterAPIRoutes(router fiber.Router, uh *handlers.UserHandler, rh *handlers.RoomHandler, us *services.UserService, cfg *configs.Config) {
+func RegisterAPIRoutes(
+	router fiber.Router,
+	uh *handlers.UserHandler,
+	rh *handlers.RoomHandler,
+	ph *handlers.PaymentHandler,
+	cih *handlers.CheckInHandler,
+	us *services.UserService,
+	cfg *configs.Config) {
 	v1 := router.Group(URLV1)
 	{
 		// auth
 		v1.Post("/auth/login", uh.Login)
 		v1.Post("/auth/register", uh.Register)
-		v1.Post("/auth/register-admin", middlewares.AdminOnly(us, cfg), uh.RegisterByAdmin)
+		v1.Post("/auth/register-admin", middlewares.ApiRequireAdmin(us, cfg), uh.RegisterByAdmin)
 		v1.Post("/auth/logout", middlewares.ApiRequireLogin(us, cfg), uh.Logout)
 		v1.Post("/auth/me", middlewares.ApiRequireLogin(us, cfg), uh.Me)
+		v1.Post("/auth/refresh", uh.Refresh)
 
 		// rooms
-		// TODO
+		// DONE
 		v1.Get("/rooms", rh.GetAllRoom)
 		v1.Get("/rooms/:id", rh.GetRoomByID)
+		v1.Post("/rooms", middlewares.ApiRequireAdmin(us, cfg), rh.NewRoom)
+		v1.Put("/rooms/:id", middlewares.ApiRequireAdmin(us, cfg), rh.UpdateRoom)
+		v1.Delete("/rooms/:id", middlewares.ApiRequireAdmin(us, cfg), rh.DeleteRoom)
 
-		//
+		// payments
+		// DONE
+		v1.Get("/payments", middlewares.ApiRequireAdmin(us, cfg), ph.GetAllPayment)
+		v1.Get("/payments/:id", middlewares.ApiRequireAdmin(us, cfg), ph.GetPaymentByID)
+		v1.Post("/payments", middlewares.ApiRequireUser(us, cfg), ph.NewPayment)
+		v1.Delete("/payments/:id", middlewares.ApiRequireAdmin(us, cfg), ph.DeletePayment)
+
+		// check-in
+		// DONE
+		v1.Get("/my-check-ins", middlewares.ApiRequireUser(us, cfg), cih.GetMyCheckIn)
+		v1.Get("/check-ins", middlewares.ApiRequireAdmin(us, cfg), cih.GetAllCheckIn)
+		v1.Post("/check-ins", middlewares.ApiRequireUser(us, cfg), cih.NewCheckIn)
+		v1.Delete("/check-ins/:id", middlewares.ApiRequireAdmin(us, cfg), cih.DeleteCheckIn)
+
+		// midtrans
+		// TODO
+		v1.Post("/midtrans/notify", ph.MidtransNotification)
 	}
 }

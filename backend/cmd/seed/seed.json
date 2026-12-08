@@ -15,9 +15,9 @@
       "no_telp": "1298231903891"
     },
     {
-      "username": "fkhrl",
       "email": "fkrhl@gmail.com",
       "role": "user",
+      "username": "fkhrl",
       "password": "User12345",
       "no_telp": "08951234567890"
     }
@@ -93,6 +93,7 @@
       "payment_type": null,
       "gross_amount": 700000,
       "status": "pending",
+      "midtrans_token": "tok-demo-001-abcdef123456",
       "paid_at": null
     },
     {
@@ -101,6 +102,7 @@
       "payment_type": "bank_transfer",
       "gross_amount": 1100000,
       "status": "settlement",
+      "midtrans_token": "tok-demo-002-abcdef123456",
       "paid_at": "2026-12-06T09:15:00Z"
     }
   ],
@@ -125,11 +127,13 @@
   "check_outs": [
     {
       "note": "Check-out tepat waktu, kondisi kamar aman.",
-      "room_number": 101
+      "room_number": 101,
+      "days_late": 0
     },
     {
-      "note": null,
-      "room_number": 201
+      "note": "(terlambat)",
+      "room_number": 201,
+      "days_late": 2
     }
   ]
 }
