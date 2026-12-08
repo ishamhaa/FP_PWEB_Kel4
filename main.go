@@ -9,6 +9,7 @@ import (
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/routes"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/services"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/database"
+	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/pkg/integrations"
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/gofiber/fiber/v2/middleware/recover"
@@ -65,17 +66,30 @@ func main() {
 	db := database.Connect(cfg)
 
 	// user
-	userRepo := repositories.NewUserRepo(db)
-	userSvc := services.NewUserService(userRepo, cfg)
-	userHandler := handlers.NewUserHandler(userSvc, !cfg.App.Debug, "user")
+	ur := repositories.NewUserRepo(db)
+	us := services.NewUserService(ur, cfg)
+	uh := handlers.NewUserHandler(us, !cfg.App.Debug, "user")
 
 	// rooms
-	roomRepo := repositories.NewRoomRepo(db)
-	roomSvc := services.NewRoomService(roomRepo)
-	roomHandler := handlers.NewRoomHandler(roomSvc, "rooms")
+	rr := repositories.NewRoomRepo(db)
+	rs := services.NewRoomService(rr)
+	rh := handlers.NewRoomHandler(rs, "rooms")
 
-	routes.RegisterViewRoutes(app, cfg, userSvc, userHandler)
-	routes.RegisterAPIRoutes(app, userHandler, roomHandler, userSvc, cfg)
+	// payments
+	pr := repositories.NewPaymentRepo(db)
+	// midtrans
+	pm := integrations.NewPaymentMidtrans(pr)
+	ms := integrations.NewMidtransService(cfg, pm)
+	ps := services.NewPaymentService(pr, ms)
+	ph := handlers.NewPaymentHandler(ps, "payments", ms)
+
+	// check-in
+	cir := repositories.NewCheckInRepo(db)
+	cis := services.NewCheckInService(cir)
+	cih := handlers.NewCheckInHandler(cis, "check-in")
+
+	routes.RegisterViewRoutes(app, cfg, us, uh)
+	routes.RegisterAPIRoutes(app, uh, rh, ph, cih, us, cfg)
 
 	log.Printf("%s is running at http://%s", cfg.App.Name, cfg.App.Address())
 	log.Fatal(app.Listen(cfg.App.Address()))

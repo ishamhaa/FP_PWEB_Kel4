@@ -122,3 +122,30 @@ func ApiRequireLogin(
 		return c.Next()
 	}
 }
+
+func ApiRequireUser(
+	userService *services.UserService,
+	cfg *configs.Config,
+) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		token := c.Cookies(configs.JWTAccessKey)
+		if token == "" {
+			return handlers.Fail(c, fiber.StatusUnauthorized, models.ErrNotLogin.Error())
+		}
+
+		claims, err := utils.ParseJWT(token, cfg.Jwt.AccessSecret, "access")
+		if err != nil {
+			return handlers.Fail(c, fiber.StatusUnauthorized, err.Error())
+		}
+
+		user, err := userService.GetUser(claims.UserID)
+		if err != nil || user == nil {
+			return handlers.Fail(c, fiber.StatusUnauthorized, err.Error())
+		}
+
+		if user.Role != "user" {
+			return handlers.Fail(c, fiber.StatusUnauthorized, models.ErrNotUser.Error())
+		}
+		return c.Next()
+	}
+}

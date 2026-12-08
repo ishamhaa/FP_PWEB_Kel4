@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"errors"
+	"fmt"
 	"log"
 	"strings"
 
@@ -59,6 +60,9 @@ func ParseQueryParam[T any](c *fiber.Ctx) (*T, error) {
 	if err := c.QueryParser(&params); err != nil {
 		return nil, err
 	}
+
+	fmt.Printf("Parsed params: %+v\n", params)
+
 	return &params, nil
 }
 
@@ -110,7 +114,7 @@ func handleError(ctx *fiber.Ctx, err error) error {
 	}
 }
 
-func getUserFromLocals(c *fiber.Ctx) *dto.UserServiceResponse {
+func GetUserFromLocals(c *fiber.Ctx) *dto.UserServiceResponse {
 	raw := c.Locals(configs.CtxUserKey)
 	if raw == nil {
 		return nil
@@ -130,7 +134,7 @@ func RenderData(c *fiber.Ctx, title string) fiber.Map {
 	userRole := ""
 	isAuthed := false
 
-	userData := getUserFromLocals(c)
+	userData := GetUserFromLocals(c)
 	if userData != nil {
 		isAuthed = true
 		username = userData.Username

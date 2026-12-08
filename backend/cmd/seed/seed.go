@@ -45,7 +45,8 @@ type SeedPayment struct {
 	MidtransPaymentID    *string    `json:"midtrans_payment_id"`
 	MidtransSignatureKey *string    `json:"midtrans_signature_key"`
 	PaymentType          *string    `json:"payment_type"`
-	GrossAmount          int        `json:"gross_amount"`
+	GrossAmount          int64      `json:"gross_amount"`
+	MidtransToken        string     `json:"midtrans_token"`
 	Status               string     `json:"status"`
 	PaidAt               *time.Time `json:"paid_at"`
 }
@@ -62,6 +63,7 @@ type SeedCheckIn struct {
 type SeedCheckOut struct {
 	Note       *string `json:"note"`
 	RoomNumber int     `json:"room_number"`
+	DaysLate   int     `json:"days_late"`
 }
 
 type SeedData struct {
@@ -241,6 +243,7 @@ func seedPayments(db *gorm.DB, items []SeedPayment) ([]uuid.UUID, error) {
 		payment := entities.Payment{
 			MidtransPaymentID:    p.MidtransPaymentID,
 			MidtransSignatureKey: p.MidtransSignatureKey,
+			MidtransToken:        p.MidtransToken,
 			PaymentType:          p.PaymentType,
 			GrossAmount:          p.GrossAmount,
 			Status:               p.Status,
@@ -290,7 +293,7 @@ func seedCheckIns(
 		paymentID := paymentIDs[ci.PaymentIndex]
 
 		var existing entities.CheckIn
-		err := db.Where("name = ? AND rooms_id = ? AND payments_id = ?", ci.Name, roomID, paymentID).First(&existing).Error
+		err := db.Where("name = ? AND room_id = ? AND payment_id = ?", ci.Name, roomID, paymentID).First(&existing).Error
 		if err == nil {
 			log.Printf("lewati check_in %q (sudah ada)", ci.Name)
 			continue
@@ -303,9 +306,9 @@ func seedCheckIns(
 			Name:                ci.Name,
 			Note:                ci.Note,
 			ReservationDuration: ci.ReservationDuration,
-			UsersID:             userID,
-			RoomsID:             roomID,
-			PaymentsID:          paymentID,
+			UserID:              userID,
+			RoomID:              roomID,
+			PaymentID:           paymentID,
 		}
 		if err := db.Create(&checkIn).Error; err != nil {
 			return fmt.Errorf("buat check_in %q: %w", ci.Name, err)
@@ -338,8 +341,9 @@ func seedCheckOuts(db *gorm.DB, items []SeedCheckOut, roomIDs map[int]uuid.UUID)
 		}
 
 		checkOut := entities.CheckOut{
-			Note:    co.Note,
-			RoomsID: roomID,
+			Note:     co.Note,
+			RoomsID:  roomID,
+			DaysLate: co.DaysLate,
 		}
 		if err := db.Create(&checkOut).Error; err != nil {
 			return fmt.Errorf("buat check_out untuk room %d: %w", co.RoomNumber, err)

@@ -7,12 +7,12 @@ type CheckIn struct {
 	Name                string    `gorm:"column:name;type:varchar(255);not null"`
 	Note                *string   `gorm:"column:note;type:text"`
 	ReservationDuration int       `gorm:"column:reservation_duration;type:int;not null"`
-	UsersID             uuid.UUID `gorm:"column:users_id;type:uuid;not null"`
-	RoomsID             uuid.UUID `gorm:"column:rooms_id;type:uuid;not null"`
-	PaymentsID          uuid.UUID `gorm:"column:payments_id;type:uuid;not null"`
-	User                User      `gorm:"foreignKey:UsersID;references:ID"`
-	Room                Room      `gorm:"foreignKey:RoomsID;references:ID"`
-	Payment             Payment   `gorm:"foreignKey:PaymentsID;references:ID"`
+	UserID              uuid.UUID `gorm:"column:user_id;type:uuid;not null"`
+	RoomID              uuid.UUID `gorm:"column:room_id;type:uuid;not null"`
+	PaymentID           uuid.UUID `gorm:"column:payment_id;type:uuid;not null"`
+	User                User      `gorm:"foreignKey:UserID;references:ID"`
+	Room                Room      `gorm:"foreignKey:RoomID;references:ID"`
+	Payment             Payment   `gorm:"foreignKey:PaymentID;references:ID"`
 }
 
 func (CheckIn) TableName() string {

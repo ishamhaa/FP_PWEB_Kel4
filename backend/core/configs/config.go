@@ -14,6 +14,7 @@ type Config struct {
 	App      AppConfig
 	Database DatabaseConfig
 	Jwt      JWTSecret
+	Midtrans MidtransConfig
 }
 
 type AppConfig struct {
@@ -38,6 +39,12 @@ type DatabaseConfig struct {
 	Name     string
 	SSLMode  string
 	Timezone string
+}
+
+type MidtransConfig struct {
+	MidtransServerKey string
+	MidtransClientKey string
+	IsProdMidtransEnv bool
 }
 
 func Load() (*Config, error) {
@@ -66,6 +73,13 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("APP_DEBUG: %w", err)
 	}
 
+	midtransSvrKey := getString("MIDTRANS_SERVER_KEY", "")
+	midtransClKey := getString("MIDTRANS_CLIENT_KEY", "")
+	midtransEnv := getString("MIDTRANS_ENV", "")
+	if midtransClKey == "" || midtransSvrKey == "" || midtransEnv == "" {
+		return nil, fmt.Errorf("missing midtrans server key or client key or env")
+	}
+
 	return &Config{
 		App: AppConfig{
 			Name:    getString("APP_NAME", "Hotelku"),
@@ -87,6 +101,11 @@ func Load() (*Config, error) {
 		Jwt: JWTSecret{
 			AccessSecret:  getString("JWT_ACCESS_SECRET", "access_secret"),
 			RefreshSecret: getString("JWT_REFRESH_SECRET", "refresh_secret"),
+		},
+		Midtrans: MidtransConfig{
+			MidtransClientKey: midtransClKey,
+			MidtransServerKey: midtransSvrKey,
+			IsProdMidtransEnv: midtransEnv == "prod",
 		},
 	}, nil
 }

@@ -46,7 +46,7 @@ func (s *RoomService) GetRoom(params dto.RoomQueryParams) ([]dto.RoomResponse, *
 
 	rooms := make([]dto.RoomResponse, 0, len(r))
 	for _, room := range r {
-		rooms = append(rooms, *maps.RoomEntityToDto(room))
+		rooms = append(rooms, *maps.RoomEntityToDto(&room))
 	}
 
 	meta := maps.MetaRepo(limit, page, total, params)
@@ -59,4 +59,21 @@ func (s *RoomService) GetRoomByID(id uuid.UUID) (*dto.RoomResponse, error) {
 		return nil, err
 	}
 	return maps.RoomEntityToDto(room), nil
+}
+
+func (s *RoomService) UpdateRoom(id uuid.UUID, data dto.RoomPayload) (*dto.RoomResponse, error) {
+	room := maps.RoomDtoToEntity(&data)
+	uRoom, err := s.repo.Replace(id, room)
+	if err != nil {
+		return nil, err
+	}
+	return maps.RoomEntityToDto(uRoom), nil
+}
+
+func (s *RoomService) DeleteRoom(id uuid.UUID) (*dto.RoomResponse, error) {
+	dRoom, err := s.repo.Delete(id)
+	if err != nil {
+		return nil, err
+	}
+	return maps.RoomEntityToDto(dRoom), nil
 }
