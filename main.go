@@ -74,7 +74,7 @@ func main() {
 	roomSvc := services.NewRoomService(roomRepo)
 	roomHandler := handlers.NewRoomHandler(roomSvc, "rooms")
 
-	routes.RegisterViewRoutes(app, cfg, userSvc)
+	routes.RegisterViewRoutes(app, cfg, userSvc, userHandler)
 	routes.RegisterAPIRoutes(app, userHandler, roomHandler, userSvc, cfg)
 
 	log.Printf("%s is running at http://%s", cfg.App.Name, cfg.App.Address())

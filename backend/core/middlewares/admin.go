@@ -12,27 +12,42 @@ import (
 func AdminOnly(
 	userService *services.UserService,
 	cfg *configs.Config,
+	userHandler *handlers.UserHandler,
 ) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		token := c.Cookies(configs.JWTAccessKey)
-		if token == "" {
-			return c.Redirect("/login", fiber.StatusSeeOther)
-		}
 
 		claims, err := utils.ParseJWT(token, cfg.Jwt.AccessSecret, "access")
+
 		if err != nil {
-			return c.Redirect("/login", fiber.StatusSeeOther)
+			refreshToken := c.Cookies(configs.JWTRefreshKey)
+
+			if refreshToken == "" {
+				return c.Redirect("/login", fiber.StatusSeeOther)
+			}
+			err = userHandler.Refresh(c)
+
+			if err != nil {
+				return c.Redirect("/login", fiber.StatusSeeOther)
+			}
+
+			newToken := c.Cookies(configs.JWTAccessKey)
+
+			claims, err = utils.ParseJWT(newToken, cfg.Jwt.AccessSecret, "access")
+
+			if err != nil {
+				return c.Redirect("/login", fiber.StatusSeeOther)
+			}
 		}
 
 		user, err := userService.GetUser(claims.UserID)
+
 		if err != nil || user == nil {
 			return c.Redirect("/login", fiber.StatusSeeOther)
 		}
 
-		redirectURL := utils.GetReferer(c)
-
 		if user.Role != "admin" {
-			return c.Redirect(redirectURL, fiber.StatusSeeOther)
+			return c.Redirect(utils.GetReferer(c), fiber.StatusSeeOther)
 		}
 
 		return c.Next()

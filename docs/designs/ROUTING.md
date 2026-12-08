@@ -8,10 +8,11 @@ Semua API berawalan `/api/v1`. Public artinya bisa akses tanpa login, only admin
 
 #### Public
 
-| Endpoint              | Kegunaan       | Status |
-| --------------------- | -------------- | ------ |
-| `POST /auth/login`    | untuk login    | Done   |
-| `POST /auth/register` | untuk register | Done   |
+| Endpoint              | Kegunaan                                               | Status |
+| --------------------- | ------------------------------------------------------ | ------ |
+| `POST /auth/login`    | untuk login                                            | Done   |
+| `POST /auth/register` | untuk register                                         | Done   |
+| `GET /auth/refresh`   | Untuk merefresh access token (membutuhkan refresh jwt) | Done   |
 
 #### Only Admin
 

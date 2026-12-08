@@ -12,28 +12,54 @@ import (
 )
 
 func RedirectIfAuthed(
+	userHandler *handlers.UserHandler,
 	userService *services.UserService,
 	cfg *configs.Config,
 ) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		token := c.Cookies(configs.JWTAccessKey)
-		if token == "" {
+
+		// Periksa access token jika tersedia.
+		if token != "" {
+			claims, err := utils.ParseJWT(token, cfg.Jwt.AccessSecret, "access")
+
+			if err == nil {
+				user, err := userService.GetUser(claims.UserID)
+
+				if err == nil && user != nil {
+					return c.Redirect(utils.GetReferer(c), fiber.StatusSeeOther)
+				}
+			}
+		}
+
+		refreshToken := c.Cookies(configs.JWTRefreshKey)
+
+		if refreshToken == "" {
 			return c.Next()
 		}
 
-		claims, err := utils.ParseJWT(token, cfg.Jwt.AccessSecret, "access")
+		if err := userHandler.Refresh(c); err != nil {
+			return c.Next()
+		}
+		newToken := c.Cookies(configs.JWTAccessKey)
+
+		claims, err := utils.ParseJWT(
+			newToken,
+			cfg.Jwt.AccessSecret,
+			"access",
+		)
+
 		if err != nil {
-			c.ClearCookie(configs.JWTAccessKey)
 			return c.Next()
 		}
 
 		user, err := userService.GetUser(claims.UserID)
+
 		if err != nil || user == nil {
 			return c.Next()
 		}
 
-		redirectURL := utils.GetReferer(c)
-		return c.Redirect(redirectURL, fiber.StatusSeeOther)
+		return c.Redirect(utils.GetReferer(c), fiber.StatusSeeOther)
 	}
 }
 

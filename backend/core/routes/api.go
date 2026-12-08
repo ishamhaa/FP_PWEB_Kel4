@@ -16,9 +16,10 @@ func RegisterAPIRoutes(router fiber.Router, uh *handlers.UserHandler, rh *handle
 		// auth
 		v1.Post("/auth/login", uh.Login)
 		v1.Post("/auth/register", uh.Register)
-		v1.Post("/auth/register-admin", middlewares.AdminOnly(us, cfg), uh.RegisterByAdmin)
+		v1.Post("/auth/register-admin", middlewares.ApiRequireAdmin(us, cfg), uh.RegisterByAdmin)
 		v1.Post("/auth/logout", middlewares.ApiRequireLogin(us, cfg), uh.Logout)
 		v1.Post("/auth/me", middlewares.ApiRequireLogin(us, cfg), uh.Me)
+		v1.Post("/auth/refresh", uh.Refresh)
 
 		// rooms
 		// TODO

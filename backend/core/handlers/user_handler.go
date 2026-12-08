@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"time"
 
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/configs"
@@ -38,7 +39,7 @@ func (h *UserHandler) setAuthCookies(ctx *fiber.Ctx, access, refresh string) {
 	ctx.Cookie(&fiber.Cookie{
 		Name:     configs.JWTRefreshKey,
 		Value:    refresh,
-		Path:     "/auth/refresh",
+		Path:     "/",
 		MaxAge:   int(services.RefreshTTL.Seconds()),
 		HTTPOnly: true,
 		Secure:   h.secure,
@@ -60,7 +61,7 @@ func (h *UserHandler) clearAuthCookies(ctx *fiber.Ctx) {
 	ctx.Cookie(&fiber.Cookie{
 		Name:     configs.JWTRefreshKey,
 		Value:    "",
-		Path:     "/auth/refresh",
+		Path:     "/",
 		Expires:  past,
 		HTTPOnly: true,
 		Secure:   h.secure,
@@ -136,6 +137,7 @@ func (h *UserHandler) Login(ctx *fiber.Ctx) error {
 func (h *UserHandler) Refresh(ctx *fiber.Ctx) error {
 	token := ctx.Cookies(configs.JWTRefreshKey)
 	if token == "" {
+		fmt.Println("Errror jwt gak valid")
 		return Fail(ctx, fiber.StatusUnauthorized, models.ErrInvalidToken.Error())
 	}
 	access, refresh, err := h.svc.Refresh(token)
