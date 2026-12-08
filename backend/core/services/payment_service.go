@@ -4,29 +4,36 @@ import (
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models/dto"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models/maps"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/repositories"
+	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/pkg/integrations"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/pkg/utils"
 	"github.com/google/uuid"
 )
 
 type PaymentService struct {
-	repo *repositories.PaymentRepo
+	repo     *repositories.PaymentRepo
+	midtrans integrations.MidtransService
 }
 
-func NewPaymentService(repo *repositories.PaymentRepo) *PaymentService {
-	return &PaymentService{repo: repo}
+func NewPaymentService(repo *repositories.PaymentRepo, midtrans integrations.MidtransService) *PaymentService {
+	return &PaymentService{repo: repo, midtrans: midtrans}
 }
 
 func (s *PaymentService) CreatePayment(data dto.PaymentPayload) (*dto.PaymentResponse, error) {
 	// will be generated from midtrans later
-	fakeToken, err := utils.FakeToken(36)
+	// fakeToken, err := utils.FakeToken(36)
+	// if err != nil {
+	// 	return nil, err
+	// }
+	// fakeURL, err := utils.FakeToken(255)
+	// if err != nil {
+	// 	return nil, err
+	// }
+	payment := maps.PaymentDtoToEntity(&data, nil, nil)
+	payment.ID = uuid.New()
+	err := s.midtrans.GenerateSnapURL(payment)
 	if err != nil {
 		return nil, err
 	}
-	fakeURL, err := utils.FakeToken(255)
-	if err != nil {
-		return nil, err
-	}
-	payment := maps.PaymentDtoToEntity(&data, &fakeToken, &fakeURL)
 	err = s.repo.Create(payment)
 	if err != nil {
 		return nil, err

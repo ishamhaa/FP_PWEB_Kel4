@@ -55,17 +55,23 @@ func (r *PaymentRepo) FindByID(id uuid.UUID) (*entities.Payment, error) {
 	return &payment, nil
 }
 
-func (r *PaymentRepo) Replace(id uuid.UUID, data *entities.Payment) (*entities.Payment, error) {
-	var payment entities.Payment
-	resp := r.db.Model(&payment).Clauses(clause.Returning{}).Where("id = ?", id).Omit("midtrans_token", "midtrans_redirect_url", "id", "created_at").Updates(data)
-	if resp.Error != nil {
-		return nil, resp.Error
+func (r *PaymentRepo) Replace(id uuid.UUID, p *entities.Payment) (*entities.Payment, error) {
+	res := r.db.Model(&entities.Payment{}).
+		Where("id = ?", id).
+		Updates(map[string]any{
+			"midtrans_payment_id":    p.MidtransPaymentID,
+			"midtrans_signature_key": p.MidtransSignatureKey,
+			"payment_type":           p.PaymentType,
+			"status":                 p.Status,
+			"paid_at":                p.PaidAt,
+		})
+	if res.Error != nil {
+		return nil, res.Error
 	}
-	if resp.RowsAffected == 0 {
+	if res.RowsAffected == 0 {
 		return nil, models.ErrNotFound
 	}
-
-	return &payment, nil
+	return p, nil
 }
 
 func (r *PaymentRepo) Delete(id uuid.UUID) (*entities.Payment, error) {

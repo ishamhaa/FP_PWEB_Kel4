@@ -52,6 +52,6 @@ func RegisterAPIRoutes(
 
 		// midtrans
 		// TODO
-		v1.Put("/midtrans/notify", ph.MidtransUpdatePayment)
+		v1.Post("/midtrans/notify", ph.MidtransNotification)
 	}
 }

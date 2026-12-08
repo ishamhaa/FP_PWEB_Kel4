@@ -9,6 +9,7 @@ import (
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/routes"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/services"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/database"
+	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/pkg/integrations"
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/gofiber/fiber/v2/middleware/recover"
@@ -76,8 +77,11 @@ func main() {
 
 	// payments
 	pr := repositories.NewPaymentRepo(db)
-	ps := services.NewPaymentService(pr)
-	ph := handlers.NewPaymentHandler(ps, "payments")
+	// midtrans
+	pm := integrations.NewPaymentMidtrans(pr)
+	ms := integrations.NewMidtransService(cfg, pm)
+	ps := services.NewPaymentService(pr, ms)
+	ph := handlers.NewPaymentHandler(ps, "payments", ms)
 
 	// check-in
 	cir := repositories.NewCheckInRepo(db)

@@ -1,21 +1,21 @@
 package handlers
 
 import (
-	"errors"
-
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models/dto"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/services"
+	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/pkg/integrations"
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 )
 
 type PaymentHandler struct {
-	svc *services.PaymentService
-	msg MessageFormatter
+	svc      *services.PaymentService
+	msg      MessageFormatter
+	midtrans integrations.MidtransService
 }
 
-func NewPaymentHandler(svc *services.PaymentService, entityName string) *PaymentHandler {
-	return &PaymentHandler{svc: svc, msg: NewMessageFormatter(entityName)}
+func NewPaymentHandler(svc *services.PaymentService, entityName string, midtrans integrations.MidtransService) *PaymentHandler {
+	return &PaymentHandler{svc: svc, msg: NewMessageFormatter(entityName), midtrans: midtrans}
 }
 
 func (h *PaymentHandler) NewPayment(c *fiber.Ctx) error {
@@ -54,10 +54,6 @@ func (h *PaymentHandler) GetPaymentByID(c *fiber.Ctx) error {
 		return handleError(c, err)
 	}
 	return Success(c, fiber.StatusOK, h.msg.IndexSuccess(id), room, nil)
-}
-
-func (h PaymentHandler) MidtransUpdatePayment(c *fiber.Ctx) error {
-	return errors.New("Implement me")
 }
 
 func (h PaymentHandler) DeletePayment(c *fiber.Ctx) error {
