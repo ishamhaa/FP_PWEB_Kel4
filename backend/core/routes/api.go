@@ -10,7 +10,7 @@ import (
 
 var URLV1 string = "/api/v1"
 
-func RegisterAPIRoutes(router fiber.Router, uh *handlers.UserHandler, rh *handlers.RoomHandler, us *services.UserService, cfg *configs.Config) {
+func RegisterAPIRoutes(router fiber.Router, uh *handlers.UserHandler, rh *handlers.RoomHandler, ph *handlers.PaymentHandler, us *services.UserService, cfg *configs.Config) {
 	v1 := router.Group(URLV1)
 	{
 		// auth
@@ -25,7 +25,19 @@ func RegisterAPIRoutes(router fiber.Router, uh *handlers.UserHandler, rh *handle
 		// TODO
 		v1.Get("/rooms", rh.GetAllRoom)
 		v1.Get("/rooms/:id", rh.GetRoomByID)
+		v1.Post("/rooms", middlewares.ApiRequireAdmin(us, cfg), rh.NewRoom)
+		v1.Put("/rooms/:id", middlewares.ApiRequireAdmin(us, cfg), rh.UpdateRoom)
+		v1.Delete("/rooms/:id", middlewares.ApiRequireAdmin(us, cfg), rh.DeleteRoom)
 
-		//
+		// payments
+		// TODO
+		v1.Get("/payments", middlewares.ApiRequireAdmin(us, cfg), ph.GetAllPayment)
+		v1.Get("/payments/:id", middlewares.ApiRequireAdmin(us, cfg), ph.GetPaymentByID)
+		v1.Post("/payments", middlewares.ApiRequireUser(us, cfg), ph.NewPayment)
+		v1.Delete("/payments/:id", middlewares.ApiRequireAdmin(us, cfg), ph.DeletePayment)
+
+		// midtrans
+		// TODO
+		v1.Put("/midtrans/notify", ph.MidtransUpdatePayment)
 	}
 }

@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"errors"
+	"fmt"
 	"log"
 	"strings"
 
@@ -59,6 +60,9 @@ func ParseQueryParam[T any](c *fiber.Ctx) (*T, error) {
 	if err := c.QueryParser(&params); err != nil {
 		return nil, err
 	}
+
+	fmt.Printf("Parsed params: %+v\n", params)
+
 	return &params, nil
 }
 

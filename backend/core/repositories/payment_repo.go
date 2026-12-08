@@ -1,0 +1,76 @@
+package repositories
+
+import (
+	"errors"
+
+	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models"
+	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models/entities"
+	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/pkg/utils"
+	"github.com/google/uuid"
+	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
+)
+
+type PaymentRepo struct {
+	db *gorm.DB
+}
+
+func NewPaymentRepo(db *gorm.DB) *PaymentRepo {
+	return &PaymentRepo{db: db}
+}
+
+func (r *PaymentRepo) Create(data *entities.Payment) error {
+	return r.db.Create(data).Error
+}
+
+func (r *PaymentRepo) FindAll(limit, page int) ([]entities.Payment, int64, error) {
+	payments := []entities.Payment{}
+	var total int64
+	err := r.db.Model(&entities.Payment{}).Count(&total).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	err = r.db.Order("id DESC").Limit(limit).Offset(utils.GetOffset(limit, page)).Find(&payments).Error
+	if err != nil {
+		return nil, 0, err
+	}
+	return payments, total, nil
+}
+
+func (r *PaymentRepo) FindByID(id uuid.UUID) (*entities.Payment, error) {
+	var payment entities.Payment
+	err := r.db.Where("id = ?", id).First(&payment).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, models.ErrNotFound
+		}
+		return nil, err
+	}
+	return &payment, nil
+}
+
+func (r *PaymentRepo) Replace(id uuid.UUID, data *entities.Payment) (*entities.Payment, error) {
+	var payment entities.Payment
+	resp := r.db.Model(&payment).Clauses(clause.Returning{}).Where("id = ?", id).Omit("midtrans_token", "id", "created_at").Updates(data)
+	if resp.Error != nil {
+		return nil, resp.Error
+	}
+	if resp.RowsAffected == 0 {
+		return nil, models.ErrNotFound
+	}
+
+	return &payment, nil
+}
+
+func (r *PaymentRepo) Delete(id uuid.UUID) (*entities.Payment, error) {
+	var payment entities.Payment
+	resp := r.db.Clauses(clause.Returning{}).Delete(&payment, id)
+	if resp.Error != nil {
+		return nil, resp.Error
+	}
+	if resp.RowsAffected == 0 {
+		return nil, models.ErrNotFound
+	}
+	return &payment, nil
+}

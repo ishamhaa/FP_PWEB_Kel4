@@ -45,7 +45,8 @@ type SeedPayment struct {
 	MidtransPaymentID    *string    `json:"midtrans_payment_id"`
 	MidtransSignatureKey *string    `json:"midtrans_signature_key"`
 	PaymentType          *string    `json:"payment_type"`
-	GrossAmount          int        `json:"gross_amount"`
+	GrossAmount          int64      `json:"gross_amount"`
+	MidtransToken        string     `json:"midtrans_token"`
 	Status               string     `json:"status"`
 	PaidAt               *time.Time `json:"paid_at"`
 }
@@ -62,6 +63,7 @@ type SeedCheckIn struct {
 type SeedCheckOut struct {
 	Note       *string `json:"note"`
 	RoomNumber int     `json:"room_number"`
+	DaysLate   int     `json:"days_late"`
 }
 
 type SeedData struct {
@@ -241,6 +243,7 @@ func seedPayments(db *gorm.DB, items []SeedPayment) ([]uuid.UUID, error) {
 		payment := entities.Payment{
 			MidtransPaymentID:    p.MidtransPaymentID,
 			MidtransSignatureKey: p.MidtransSignatureKey,
+			MidtransToken:        p.MidtransToken,
 			PaymentType:          p.PaymentType,
 			GrossAmount:          p.GrossAmount,
 			Status:               p.Status,
@@ -338,8 +341,9 @@ func seedCheckOuts(db *gorm.DB, items []SeedCheckOut, roomIDs map[int]uuid.UUID)
 		}
 
 		checkOut := entities.CheckOut{
-			Note:    co.Note,
-			RoomsID: roomID,
+			Note:     co.Note,
+			RoomsID:  roomID,
+			DaysLate: co.DaysLate,
 		}
 		if err := db.Create(&checkOut).Error; err != nil {
 			return fmt.Errorf("buat check_out untuk room %d: %w", co.RoomNumber, err)

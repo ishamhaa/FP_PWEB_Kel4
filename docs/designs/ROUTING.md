@@ -55,6 +55,8 @@ Semua API berawalan `/api/v1`. Public artinya bisa akses tanpa login, only admin
 | `GET /my-check-ins`  | Mengambil semua data check in yang sudah dibuat oleh user | `?pages=&limit=&category=&payment-status=<pending,success>` | Belum  |
 | `POST /my-check-ins` | Membuat data check in                                     | -                                                           | Belum  |
 
+`POST /my-check-ins` akan memanggil payment creation dulu dan payment akan dibuat di backend lalu backend menembak api midtrans dan mendapatkan snap token lalu disimpan ke midtrans token di database lalu diteruskan pada response api ini.
+
 #### Only Admin
 
 | Endpoint                | Kegunaan                      | Query Params                                                | Status |
@@ -70,7 +72,7 @@ Semua API berawalan `/api/v1`. Public artinya bisa akses tanpa login, only admin
 | ------------------ | ---------------------- | ------------ | ------ |
 | `POST /check-outs` | Membuat data check out | -            | Belum  |
 
-**Special Case**: Jika user terlambat check-out maka backend akan menambah akhiran " (terlambat)" pada field nama check-out
+**Special Case**: Jika user terlambat check-out maka backend akan menambah akhiran " (terlambat)" pada field nama check-out dan mengupdate days_late
 
 #### Only User
 
@@ -91,10 +93,10 @@ Masih bingung, ntar coba dipelajari lagi midtransnya, sementara seperti ini.
 
 #### Only Admin
 
-| Endpoint               | Kegunaan                                      | Query Params               | Status |
-| ---------------------- | --------------------------------------------- | -------------------------- | ------ |
-| `GET /payments`        | Mengambil semua data payment yang dibuat user | `?pages=&limit=&category=` | Belum  |
-| `DELETE /payments/:id` | Menghapus semua data payment yang dibuat user | -                          | Belum  |
+| Endpoint               | Kegunaan                                      | Query Params     | Status |
+| ---------------------- | --------------------------------------------- | ---------------- | ------ |
+| `GET /payments`        | Mengambil semua data payment yang dibuat user | `?pages=&limit=` | Belum  |
+| `DELETE /payments/:id` | Menghapus semua data payment yang dibuat user | -                | Belum  |
 
 ## Frontend
 

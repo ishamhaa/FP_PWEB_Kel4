@@ -11,6 +11,7 @@ var (
 	ErrInvalidToken      = errors.New("token specified is not valid")
 	ErrNotLogin          = errors.New("require login")
 	ErrNotAdmin          = errors.New("require admin access")
+	ErrNotUser           = errors.New("require user access")
 	ErrDuplicate         = errors.New("duplicate value")
 )
 

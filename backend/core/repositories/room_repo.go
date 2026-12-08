@@ -20,11 +20,11 @@ func NewRoomRepo(db *gorm.DB) *RoomRepo {
 }
 
 func (r *RoomRepo) Create(rm *entities.Room) error {
-	return r.db.Clauses(clause.Returning{}).Create(rm).Error
+	return r.db.Create(rm).Error
 }
 
-func (r *RoomRepo) FindAll(limit, page int, categoryName string) ([]*entities.Room, int64, error) {
-	rooms := []*entities.Room{}
+func (r *RoomRepo) FindAll(limit, page int, categoryName string) ([]entities.Room, int64, error) {
+	rooms := []entities.Room{}
 	var total int64
 
 	query := r.db.Model(&entities.Room{})
@@ -64,6 +64,7 @@ func (r *RoomRepo) FindByID(id uuid.UUID) (*entities.Room, error) {
 		}
 		return nil, err
 	}
+
 	return &room, nil
 }
 
@@ -98,6 +99,42 @@ func (r *RoomRepo) FindByRoomNumber(roomNumber int) (*entities.Room, error) {
 			return nil, models.ErrNotFound
 		}
 		return nil, err
+	}
+	return &room, nil
+}
+
+func (r *RoomRepo) Replace(id uuid.UUID, data *entities.Room) (*entities.Room, error) {
+	var room entities.Room
+	resp := r.db.Model(&room).Clauses(clause.Returning{}).Where("id = ?", id).Omit("id", "created_at").Updates(data)
+	if resp.Error != nil {
+		return nil, resp.Error
+	}
+
+	if resp.RowsAffected == 0 {
+		return nil, models.ErrNotFound
+	}
+	return &room, nil
+}
+
+func (r *RoomRepo) Delete(id uuid.UUID) (*entities.Room, error) {
+	var room entities.Room
+
+	// Ambil room beserta category sebelum dihapus.
+	if err := r.db.
+		Preload("Category").
+		First(&room, "id = ?", id).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, models.ErrNotFound
+		}
+		return nil, err
+	}
+	// Soft delete room.
+	resp := r.db.Clauses(clause.Returning{}).Delete(&room)
+	if resp.Error != nil {
+		return nil, resp.Error
+	}
+	if resp.RowsAffected == 0 {
+		return nil, models.ErrNotFound
 	}
 	return &room, nil
 }

@@ -74,8 +74,13 @@ func main() {
 	roomSvc := services.NewRoomService(roomRepo)
 	roomHandler := handlers.NewRoomHandler(roomSvc, "rooms")
 
+	// payments
+	paymentRepo := repositories.NewPaymentRepo(db)
+	paymentSvc := services.NewPaymentService(paymentRepo)
+	paymentHandler := handlers.NewPaymentHandler(paymentSvc, "payments")
+
 	routes.RegisterViewRoutes(app, cfg, userSvc, userHandler)
-	routes.RegisterAPIRoutes(app, userHandler, roomHandler, userSvc, cfg)
+	routes.RegisterAPIRoutes(app, userHandler, roomHandler, paymentHandler, userSvc, cfg)
 
 	log.Printf("%s is running at http://%s", cfg.App.Name, cfg.App.Address())
 	log.Fatal(app.Listen(cfg.App.Address()))
