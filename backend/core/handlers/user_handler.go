@@ -9,7 +9,6 @@ import (
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models/dto"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/services"
 	"github.com/gofiber/fiber/v2"
-	"github.com/google/uuid"
 )
 
 type UserHandler struct {
@@ -155,10 +154,10 @@ func (h *UserHandler) Logout(ctx *fiber.Ctx) error {
 }
 
 func (h *UserHandler) Me(ctx *fiber.Ctx) error {
-	userID := ctx.Locals(configs.CtxUserIDKey).(uuid.UUID)
-	u, err := h.svc.GetUser(userID)
+	user := GetUserFromLocals(ctx)
+	u, err := h.svc.GetUser(user.ID)
 	if err != nil {
 		return handleError(ctx, err)
 	}
-	return Success(ctx, fiber.StatusOK, h.msg.IndexSuccess(userID), u, nil)
+	return Success(ctx, fiber.StatusOK, h.msg.IndexSuccess(user.ID), u, nil)
 }

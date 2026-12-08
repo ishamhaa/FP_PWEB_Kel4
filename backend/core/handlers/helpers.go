@@ -114,7 +114,7 @@ func handleError(ctx *fiber.Ctx, err error) error {
 	}
 }
 
-func getUserFromLocals(c *fiber.Ctx) *dto.UserServiceResponse {
+func GetUserFromLocals(c *fiber.Ctx) *dto.UserServiceResponse {
 	raw := c.Locals(configs.CtxUserKey)
 	if raw == nil {
 		return nil
@@ -134,7 +134,7 @@ func RenderData(c *fiber.Ctx, title string) fiber.Map {
 	userRole := ""
 	isAuthed := false
 
-	userData := getUserFromLocals(c)
+	userData := GetUserFromLocals(c)
 	if userData != nil {
 		isAuthed = true
 		username = userData.Username

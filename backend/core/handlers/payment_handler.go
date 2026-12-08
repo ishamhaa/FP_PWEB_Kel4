@@ -3,7 +3,6 @@ package handlers
 import (
 	"errors"
 
-	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models/dto"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/services"
 	"github.com/gofiber/fiber/v2"
@@ -41,9 +40,6 @@ func (h *PaymentHandler) GetAllPayment(c *fiber.Ctx) error {
 	payments, meta, err := h.svc.GetPayment(*params)
 	if err != nil {
 		return handleError(c, err)
-	}
-	if len(payments) == 0 {
-		return handleError(c, models.ErrNotFound)
 	}
 	return Success(c, fiber.StatusOK, h.msg.IndexSuccess(uuid.Nil), payments, meta)
 }

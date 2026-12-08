@@ -293,7 +293,7 @@ func seedCheckIns(
 		paymentID := paymentIDs[ci.PaymentIndex]
 
 		var existing entities.CheckIn
-		err := db.Where("name = ? AND rooms_id = ? AND payments_id = ?", ci.Name, roomID, paymentID).First(&existing).Error
+		err := db.Where("name = ? AND room_id = ? AND payment_id = ?", ci.Name, roomID, paymentID).First(&existing).Error
 		if err == nil {
 			log.Printf("lewati check_in %q (sudah ada)", ci.Name)
 			continue
@@ -306,9 +306,9 @@ func seedCheckIns(
 			Name:                ci.Name,
 			Note:                ci.Note,
 			ReservationDuration: ci.ReservationDuration,
-			UsersID:             userID,
-			RoomsID:             roomID,
-			PaymentsID:          paymentID,
+			UserID:              userID,
+			RoomID:              roomID,
+			PaymentID:           paymentID,
 		}
 		if err := db.Create(&checkIn).Error; err != nil {
 			return fmt.Errorf("buat check_in %q: %w", ci.Name, err)

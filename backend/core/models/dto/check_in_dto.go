@@ -18,3 +18,8 @@ type CheckInResponse struct {
 	Room    RoomResponse        `json:"room"`
 	Payment PaymentResponse     `json:"payment"`
 }
+
+type CheckInQueryParams struct {
+	QueryParamBase
+	PaymentStatus *string `query:"payment-status" json:"payment_status,omitempty"`
+}

@@ -22,7 +22,11 @@ func (s *PaymentService) CreatePayment(data dto.PaymentPayload) (*dto.PaymentRes
 	if err != nil {
 		return nil, err
 	}
-	payment := maps.PaymentDtoToEntity(&data, &fakeToken)
+	fakeURL, err := utils.FakeToken(255)
+	if err != nil {
+		return nil, err
+	}
+	payment := maps.PaymentDtoToEntity(&data, &fakeToken, &fakeURL)
 	err = s.repo.Create(payment)
 	if err != nil {
 		return nil, err
@@ -58,7 +62,7 @@ func (s *PaymentService) GetPaymentByID(id uuid.UUID) (*dto.PaymentResponse, err
 // TODO
 // hanya dari sisi midtrans saja nanti
 func (s *PaymentService) UpdatePayment(id uuid.UUID, data dto.PaymentPayload) (*dto.PaymentResponse, error) {
-	p := maps.PaymentDtoToEntity(&data, nil)
+	p := maps.PaymentDtoToEntity(&data, nil, nil)
 	payment, err := s.repo.Replace(id, p)
 	if err != nil {
 		return nil, err

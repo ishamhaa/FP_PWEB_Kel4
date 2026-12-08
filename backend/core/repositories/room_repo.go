@@ -88,6 +88,10 @@ func (r *RoomRepo) FindByCategoryName(categoryName string) ([]entities.Room, int
 		return nil, 0, err
 	}
 
+	if len(rooms) == 0 {
+		return nil, 0, models.ErrNotFound
+	}
+
 	return rooms, total, nil
 }
 

@@ -35,6 +35,11 @@ func (r *PaymentRepo) FindAll(limit, page int) ([]entities.Payment, int64, error
 	if err != nil {
 		return nil, 0, err
 	}
+
+	if len(payments) == 0 {
+		return nil, 0, models.ErrNotFound
+	}
+
 	return payments, total, nil
 }
 
@@ -52,7 +57,7 @@ func (r *PaymentRepo) FindByID(id uuid.UUID) (*entities.Payment, error) {
 
 func (r *PaymentRepo) Replace(id uuid.UUID, data *entities.Payment) (*entities.Payment, error) {
 	var payment entities.Payment
-	resp := r.db.Model(&payment).Clauses(clause.Returning{}).Where("id = ?", id).Omit("midtrans_token", "id", "created_at").Updates(data)
+	resp := r.db.Model(&payment).Clauses(clause.Returning{}).Where("id = ?", id).Omit("midtrans_token", "midtrans_redirect_url", "id", "created_at").Updates(data)
 	if resp.Error != nil {
 		return nil, resp.Error
 	}

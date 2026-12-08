@@ -14,6 +14,7 @@ func PaymentEntityToDto(e *entities.Payment) *dto.PaymentResponse {
 		MidtransPaymentID:    e.MidtransPaymentID,
 		MidtransSignatureKey: e.MidtransSignatureKey,
 		MidtransToken:        e.MidtransToken,
+		MidtransRedirectURL:  e.MidtransRedirectURL,
 		PaymentType:          e.PaymentType,
 		GrossAmount:          e.GrossAmount,
 		Status:               e.Status,
@@ -21,13 +22,18 @@ func PaymentEntityToDto(e *entities.Payment) *dto.PaymentResponse {
 	}
 }
 
-func PaymentDtoToEntity(d *dto.PaymentPayload, token *string) *entities.Payment {
+func PaymentDtoToEntity(d *dto.PaymentPayload, token *string, redirectUrl *string) *entities.Payment {
 	tok := ""
+	rUrl := ""
 	if token != nil {
 		tok = *token
 	}
+	if redirectUrl != nil {
+		rUrl = *redirectUrl
+	}
 	return &entities.Payment{
-		MidtransToken: tok,
-		GrossAmount:   d.GrossAmount * int64(d.ReservationDuration), // dikalikan resevation duration, jadi frontend tanpa matematika
+		MidtransToken:       tok,
+		GrossAmount:         d.GrossAmount * int64(d.ReservationDuration), // dikalikan resevation duration, jadi frontend tanpa matematika
+		MidtransRedirectURL: rUrl,
 	}
 }

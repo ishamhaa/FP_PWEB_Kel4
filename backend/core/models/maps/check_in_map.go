@@ -14,10 +14,10 @@ func CheckInEntityToDto(e *entities.CheckIn) *dto.CheckInResponse {
 		Name:                e.Name,
 		Note:                e.Note,
 		ReservationDuration: e.ReservationDuration,
-		UserID:              e.UsersID,
-		RoomID:              e.RoomsID,
+		UserID:              e.UserID,
+		RoomID:              e.RoomID,
 		User: dto.UserServiceResponse{
-			ID:       e.UsersID,
+			ID:       e.UserID,
 			Username: e.User.Username,
 		},
 		Room: dto.RoomResponse{
@@ -25,9 +25,10 @@ func CheckInEntityToDto(e *entities.CheckIn) *dto.CheckInResponse {
 			RoomNumber: e.Room.RoomNumber,
 		},
 		Payment: dto.PaymentResponse{
-			MidtransToken: e.Payment.MidtransToken,
-			GrossAmount:   e.Payment.GrossAmount,
-			Status:        e.Payment.Status,
+			MidtransToken:       e.Payment.MidtransToken,
+			GrossAmount:         e.Payment.GrossAmount,
+			Status:              e.Payment.Status,
+			MidtransRedirectURL: e.Payment.MidtransRedirectURL,
 		},
 	}
 }
@@ -37,8 +38,8 @@ func CheckInDtoToEntity(d *dto.CheckInPayload) *entities.CheckIn {
 		Name:                d.Name,
 		Note:                d.Note,
 		ReservationDuration: d.ReservationDuration,
-		UsersID:             d.UserID,
-		RoomsID:             d.RoomID,
-		PaymentsID:          d.PaymentID,
+		UserID:              d.UserID,
+		RoomID:              d.RoomID,
+		PaymentID:           d.PaymentID,
 	}
 }

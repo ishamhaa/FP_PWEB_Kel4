@@ -65,22 +65,27 @@ func main() {
 	db := database.Connect(cfg)
 
 	// user
-	userRepo := repositories.NewUserRepo(db)
-	userSvc := services.NewUserService(userRepo, cfg)
-	userHandler := handlers.NewUserHandler(userSvc, !cfg.App.Debug, "user")
+	ur := repositories.NewUserRepo(db)
+	us := services.NewUserService(ur, cfg)
+	uh := handlers.NewUserHandler(us, !cfg.App.Debug, "user")
 
 	// rooms
-	roomRepo := repositories.NewRoomRepo(db)
-	roomSvc := services.NewRoomService(roomRepo)
-	roomHandler := handlers.NewRoomHandler(roomSvc, "rooms")
+	rr := repositories.NewRoomRepo(db)
+	rs := services.NewRoomService(rr)
+	rh := handlers.NewRoomHandler(rs, "rooms")
 
 	// payments
-	paymentRepo := repositories.NewPaymentRepo(db)
-	paymentSvc := services.NewPaymentService(paymentRepo)
-	paymentHandler := handlers.NewPaymentHandler(paymentSvc, "payments")
+	pr := repositories.NewPaymentRepo(db)
+	ps := services.NewPaymentService(pr)
+	ph := handlers.NewPaymentHandler(ps, "payments")
 
-	routes.RegisterViewRoutes(app, cfg, userSvc, userHandler)
-	routes.RegisterAPIRoutes(app, userHandler, roomHandler, paymentHandler, userSvc, cfg)
+	// check-in
+	cir := repositories.NewCheckInRepo(db)
+	cis := services.NewCheckInService(cir)
+	cih := handlers.NewCheckInHandler(cis, "check-in")
+
+	routes.RegisterViewRoutes(app, cfg, us, uh)
+	routes.RegisterAPIRoutes(app, uh, rh, ph, cih, us, cfg)
 
 	log.Printf("%s is running at http://%s", cfg.App.Name, cfg.App.Address())
 	log.Fatal(app.Listen(cfg.App.Address()))

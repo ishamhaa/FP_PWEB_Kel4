@@ -35,6 +35,10 @@ func (r *UserRepo) FindAll(limit, page int) ([]entities.User, int64, error) {
 	if err != nil {
 		return nil, 0, err
 	}
+
+	if len(users) == 0 {
+		return nil, 0, models.ErrNotFound
+	}
 	return users, total, nil
 }
 

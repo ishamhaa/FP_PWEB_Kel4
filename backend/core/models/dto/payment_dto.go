@@ -12,6 +12,7 @@ type PaymentResponse struct {
 	MidtransPaymentID    *string    `json:"midtrans_payment_id,omitempty"`
 	MidtransSignatureKey *string    `json:"midtrans_signature_key,omitempty"`
 	MidtransToken        string     `json:"midtrans_token"`
+	MidtransRedirectURL  string     `json:"redirect_url"`
 	PaymentType          *string    `json:"payment_type,omitempty"`
 	GrossAmount          int64      `json:"gross_amount"`
 	Status               string     `json:"status"`
