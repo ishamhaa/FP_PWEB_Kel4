@@ -27,6 +27,29 @@ services:
       timeout: 5s
       retries: 10
       start_period: 10s
+  # ==============================
+  # Ngrok Tunnel
+  # ==============================
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: check-inn-ngrok
+    pull_policy: missing
+    restart: unless-stopped
+
+    profiles:
+      - ngrok
+
+    network_mode: host
+
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+
+    command:
+      - http
+      - "${APP_PORT:-3000}"
+      - "--url"
+      - "${NGROK_URL:-https://example.ngrok-free.dev}"
+
   app:
     image: hotelku-app:local
     container_name: hotelku-app

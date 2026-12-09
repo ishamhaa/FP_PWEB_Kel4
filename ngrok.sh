@@ -1,1 +1,0 @@
-docker run --net=host -it -e NGROK_AUTHTOKEN='3N5eeD6ZgB1muZ8nJ4CF5tc9Bpj_7TBnbX3zm3RxpiXDqZx69' ngrok/ngrok:latest http 3000 --url https://duplex-diligent-premiere.ngrok-free.dev

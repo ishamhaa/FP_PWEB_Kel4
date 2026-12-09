@@ -34,7 +34,7 @@ air:
 # Docker
 # ==============================
 
-.PHONY: app db-on db-off db-del
+.PHONY: app ngrok db-on db-off db-del
 
 # Run all services
 app:
@@ -57,7 +57,9 @@ db-del:
 	else \
 		echo "Image hotelku-app:local tidak ditemukan, dilewati."; \
 	fi
-
+# Run application with ngrok tunnel
+ngrok:
+	$(COMPOSE) up --build ngrok
 
 # ==============================
 # Database Migration
@@ -112,9 +114,10 @@ help:
 	@echo "  make db-on                Start PostgreSQL only"
 	@echo "  make db-off               Stop PostgreSQL"
 	@echo "  make db-del               Remove containers and database volume"
+	@echo "  make app                  Run all default Docker services"
 	@echo ""
 	@echo "Migration:"
 	@echo "  make migrate-up           Apply all migrations"
 	@echo "  make migrate-down n=1     Rollback N migrations"
 	@echo "  make migrate name=create_users"
-	@echo " make seed 					seed master data"
+	@echo "  make seed 					seed master data"

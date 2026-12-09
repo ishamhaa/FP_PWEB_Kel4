@@ -12,8 +12,7 @@ Yang harus diinstall:
 2. GNU Make
 3. Golang Air
 4. Go
-5. Ngrok (masih belum aku coba, ini untuk midtrans nanti)
-6. Golang Migrate
+5. Golang Migrate
 
 Cek dengan:
 
@@ -63,6 +62,7 @@ go mod download
 | `make seed`            | Menjalankan seeding data di `./backend/cmd/seed`                                                                                                                        |
 | `make air`             | Menjalankan golang air untuk development live reload                                                                                                                    |
 | `make db-del`          | Hapus semua informasi database termasuk golang migrate kecuali base image postgre dari alpine                                                                           |
+| `make ngrok`           | Menyalakan ngrok. Ngrok akan tunneling localhost:3000 ke public internet untuk diakses midtrans                                                                         |
 
 Untuk menjalankan air, lakukan urutan seperti ini:
 
