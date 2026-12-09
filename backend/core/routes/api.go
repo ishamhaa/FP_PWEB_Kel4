@@ -1,3 +1,4 @@
+
 package routes
 
 import (
@@ -16,8 +17,10 @@ func RegisterAPIRoutes(
 	rh *handlers.RoomHandler,
 	ph *handlers.PaymentHandler,
 	cih *handlers.CheckInHandler,
+	coh *handlers.CheckOutHandler,
 	us *services.UserService,
-	cfg *configs.Config) {
+	cfg *configs.Config,
+) {
 	v1 := router.Group(URLV1)
 	{
 		// auth
@@ -29,7 +32,6 @@ func RegisterAPIRoutes(
 		v1.Post("/auth/refresh", uh.Refresh)
 
 		// rooms
-		// DONE
 		v1.Get("/rooms", rh.GetAllRoom)
 		v1.Get("/rooms/:id", rh.GetRoomByID)
 		v1.Post("/rooms", middlewares.ApiRequireAdmin(us, cfg), rh.NewRoom)
@@ -37,21 +39,22 @@ func RegisterAPIRoutes(
 		v1.Delete("/rooms/:id", middlewares.ApiRequireAdmin(us, cfg), rh.DeleteRoom)
 
 		// payments
-		// DONE
 		v1.Get("/payments", middlewares.ApiRequireAdmin(us, cfg), ph.GetAllPayment)
 		v1.Get("/payments/:id", middlewares.ApiRequireAdmin(us, cfg), ph.GetPaymentByID)
 		v1.Post("/payments", middlewares.ApiRequireUser(us, cfg), ph.NewPayment)
 		v1.Delete("/payments/:id", middlewares.ApiRequireAdmin(us, cfg), ph.DeletePayment)
 
 		// check-in
-		// DONE
 		v1.Get("/my-check-ins", middlewares.ApiRequireUser(us, cfg), cih.GetMyCheckIn)
 		v1.Get("/check-ins", middlewares.ApiRequireAdmin(us, cfg), cih.GetAllCheckIn)
 		v1.Post("/check-ins", middlewares.ApiRequireUser(us, cfg), cih.NewCheckIn)
 		v1.Delete("/check-ins/:id", middlewares.ApiRequireAdmin(us, cfg), cih.DeleteCheckIn)
 
+		// check-out
+		v1.Post("/check-outs", middlewares.ApiRequireUser(us, cfg), coh.NewCheckOut)
+		v1.Get("/check-outs", middlewares.ApiRequireAdmin(us, cfg), coh.GetAllCheckOut)
+
 		// midtrans
-		// TODO
 		v1.Post("/midtrans/notify", ph.MidtransNotification)
 	}
 }
