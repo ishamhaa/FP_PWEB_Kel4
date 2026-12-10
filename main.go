@@ -1,3 +1,4 @@
+
 package main
 
 import (
@@ -25,6 +26,7 @@ func main() {
 	views := html.New("./frontend/view", ".html")
 	views.Reload(cfg.App.Debug)
 	views.Debug(cfg.App.Debug)
+
 	app := fiber.New(fiber.Config{
 		AppName: cfg.App.Name,
 		Views:   views,
@@ -32,34 +34,8 @@ func main() {
 
 	app.Use(recover.New())
 	app.Use(logger.New())
-	// app.Use(helmet.New(helmet.Config{
-	// 	XSSProtection:      "0",
-	// 	ContentTypeNosniff: "nosniff",
-	// 	XFrameOptions:      "DENY",
-	// 	ReferrerPolicy:     "same-origin",
-	// 	ContentSecurityPolicy: "default-src 'self'; " +
-	// 		"script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; " +
-	// 		"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-	// 		"font-src 'self' https://fonts.gstatic.com; " +
-	// 		"img-src 'self' data:; " +
-	// 		"connect-src 'self'; " +
-	// 		"frame-ancestors 'none'",
-	// 	HSTSMaxAge: 31536000,
-	// }))
 
-	// turn off to test on bruno/postman
-	// app.Use(csrf.New(csrf.Config{
-	// 	KeyLookup:         "header:X-CSRF-Token",
-	// 	CookieName:        "csrf_token",
-	// 	CookieSameSite:    "Lax",
-	// 	CookieSecure:      !cfg.App.Debug,
-	// 	CookieHTTPOnly:    true, // csrf read from <meta>
-	// 	CookieSessionOnly: true,
-	// 	Expiration:        12 * time.Hour,
-	// 	ContextKey:        configs.CtxCsrfKey, // token available at ctx.Locals("csrf")
-	// }))
-
-	// Static assets are served separately from the HTML templates.
+	// Static assets
 	app.Static("/static", "./frontend/static")
 	app.Static("/images", "./frontend/public/images")
 
@@ -82,7 +58,6 @@ func main() {
 
 	// payments
 	pr := repositories.NewPaymentRepo(db)
-	// midtrans
 	pm := integrations.NewPaymentMidtrans(pr)
 	ms := integrations.NewMidtransService(cfg, pm)
 	ps := services.NewPaymentService(pr, ms)
@@ -93,8 +68,13 @@ func main() {
 	cis := services.NewCheckInService(cir)
 	cih := handlers.NewCheckInHandler(cis, "check-in")
 
+	// check-out
+	cor := repositories.NewCheckOutRepo(db)
+	cos := services.NewCheckOutService(cor)
+	coh := handlers.NewCheckOutHandler(cos, "check-out")
+
 	routes.RegisterViewRoutes(app, cfg, us, uh)
-	routes.RegisterAPIRoutes(app, uh, rh, ch, ph, cih, us, cfg)
+	routes.RegisterAPIRoutes(app, uh, rh, ph, cih, coh, us, cfg)
 
 	log.Printf("%s is running at http://%s", cfg.App.Name, cfg.App.Address())
 	log.Fatal(app.Listen(cfg.App.Address()))
