@@ -51,6 +51,11 @@ func main() {
 	rs := services.NewRoomService(rr)
 	rh := handlers.NewRoomHandler(rs, "rooms")
 
+	// categories
+	cr := repositories.NewCategoryRepo(db)
+	cs := services.NewCategoryService(cr)
+	ch := handlers.NewCategoryHandler(cs, "categories")
+
 	// payments
 	pr := repositories.NewPaymentRepo(db)
 	pm := integrations.NewPaymentMidtrans(pr)
