@@ -75,6 +75,11 @@ func main() {
 	rs := services.NewRoomService(rr)
 	rh := handlers.NewRoomHandler(rs, "rooms")
 
+	// categories
+	cr := repositories.NewCategoryRepo(db)
+	cs := services.NewCategoryService(cr)
+	ch := handlers.NewCategoryHandler(cs, "categories")
+
 	// payments
 	pr := repositories.NewPaymentRepo(db)
 	// midtrans
@@ -89,7 +94,7 @@ func main() {
 	cih := handlers.NewCheckInHandler(cis, "check-in")
 
 	routes.RegisterViewRoutes(app, cfg, us, uh)
-	routes.RegisterAPIRoutes(app, uh, rh, ph, cih, us, cfg)
+	routes.RegisterAPIRoutes(app, uh, rh, ch, ph, cih, us, cfg)
 
 	log.Printf("%s is running at http://%s", cfg.App.Name, cfg.App.Address())
 	log.Fatal(app.Listen(cfg.App.Address()))

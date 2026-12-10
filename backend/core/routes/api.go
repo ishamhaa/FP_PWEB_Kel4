@@ -14,6 +14,7 @@ func RegisterAPIRoutes(
 	router fiber.Router,
 	uh *handlers.UserHandler,
 	rh *handlers.RoomHandler,
+	ch *handlers.CategoryHandler,
 	ph *handlers.PaymentHandler,
 	cih *handlers.CheckInHandler,
 	us *services.UserService,
@@ -35,6 +36,13 @@ func RegisterAPIRoutes(
 		v1.Post("/rooms", middlewares.ApiRequireAdmin(us, cfg), rh.NewRoom)
 		v1.Put("/rooms/:id", middlewares.ApiRequireAdmin(us, cfg), rh.UpdateRoom)
 		v1.Delete("/rooms/:id", middlewares.ApiRequireAdmin(us, cfg), rh.DeleteRoom)
+
+		// categories
+		v1.Get("/categories", ch.GetAllCategory)
+		v1.Get("/categories/:id", ch.GetCategoryByID)
+		v1.Post("/categories", middlewares.ApiRequireAdmin(us, cfg), ch.NewCategory)
+		v1.Put("/categories/:id", middlewares.ApiRequireAdmin(us, cfg), ch.UpdateCategory)
+		v1.Delete("/categories/:id", middlewares.ApiRequireAdmin(us, cfg), ch.DeleteCategory)
 
 		// payments
 		// DONE
