@@ -1,0 +1,327 @@
+<!-- Route: GET /  →  backend/core/routes/view.go → c.Render("pages/home/index", …, "layouts/main") -->
+<link rel="stylesheet" href="/static/css/pages/home/home.css" />
+<script defer src="/static/js/pages/home/home.js"></script>
+
+<div data-navbar></div>
+
+<main id="konten">
+  <!-- 1. HERO -->
+  <section class="hero" id="beranda" aria-labelledby="hero-title">
+    <img
+      class="hero__photo"
+      src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?q=80&w=2000&auto=format&fit=crop"
+      alt=""
+      fetchpriority="high"
+    />
+    <div class="hero__scrim" aria-hidden="true"></div>
+
+    <div class="hero__content shell">
+      <p class="eyebrow eyebrow--light">Hotel butik &middot; Jakarta Pusat</p>
+      <h1 class="display" id="hero-title">
+        Singgah sejenak.<br />Pulang dengan cerita.
+      </h1>
+      <p class="hero__lead">
+        Kamar yang menenangkan, keramahan yang terasa personal, dan check-in
+        cukup tiga langkah dari ponsel Anda. Tanpa antre panjang di meja
+        resepsionis.
+      </p>
+      <div class="hero__actions">
+        <a class="button button--primary" href="#kamar">
+          Lihat daftar kamar
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M5 12h14m-5-5 5 5-5 5"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </a>
+        {{ if not .IsAuthed }}
+        <a class="button button--outline-light" href="/login"
+          >Masuk untuk reservasi</a
+        >
+        {{ else if eq .UserRole "admin" }}
+        <a class="button button--outline-light" href="/admin">Buka dashboard</a>
+        {{ end }}
+      </div>
+    </div>
+
+    <div class="hero__bar shell">
+      <dl class="hero-facts">
+        <div class="hero-fact hero-fact--wide">
+          <dt>Alamat</dt>
+          <dd>Jl. Jend. Sudirman Kav. 88, Jakarta Pusat</dd>
+        </div>
+        <div class="hero-fact">
+          <dt>Check-in / Check-out</dt>
+          <dd>14.00 / 12.00 WIB</dd>
+        </div>
+        <div class="hero-fact">
+          <dt>Total kamar</dt>
+          <dd>
+            <span data-stat="rooms" class="stat-value is-loading">&nbsp;</span>
+          </dd>
+        </div>
+        <div class="hero-fact">
+          <dt>Kelas kamar</dt>
+          <dd>
+            <span data-stat="categories" class="stat-value is-loading"
+              >&nbsp;</span
+            >
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 2. TENTANG HOTEL (konten utama + CTA) -->
+  <section class="about section" id="tentang" aria-labelledby="about-title">
+    <div class="about__grid shell">
+      <div class="about__intro">
+        <p class="eyebrow">Tentang CheckInly</p>
+        <h2 class="heading" id="about-title">
+          Sejak 2018, kami menjaga rasa pulang di tengah kota.
+        </h2>
+        <figure class="about__figure">
+          <img
+            src="https://images.unsplash.com/photo-1578683010236-d716f9a3f461?q=80&w=1200&auto=format&fit=crop"
+            alt="Kamar Deluxe CheckInly dengan king bed dan pencahayaan hangat"
+            loading="lazy"
+          />
+          <figcaption>Deluxe Room, lantai 2</figcaption>
+        </figure>
+      </div>
+
+      <div class="about__body">
+        <p class="lead">
+          CheckInly Hotel membuka pintunya pada 12 Maret 2018 di koridor
+          Sudirman, berawal dari sebuah rumah tamu keluarga yang dirombak
+          menjadi hotel butik dengan sentuhan arsitektur tropis modern.
+        </p>
+        <p class="body-copy">
+          Kami percaya menginap bukan sekadar tempat tidur. Setiap kamar
+          dirancang untuk memberi ruang bernapas: jendela lebar dengan cahaya
+          alami, linen katun lembut, meja kerja yang benar-benar nyaman, dan
+          kamar mandi yang selalu bersih. Tim kami yang terdiri dari warga
+          sekitar menyambut tamu dengan keramahan khas Indonesia, tanpa
+          formalitas berlebihan.
+        </p>
+        <p class="body-copy">
+          Pada 2024 kami memperkenalkan CheckInly, sistem reservasi digital yang
+          membuat check-in selesai dalam tiga langkah dan check-out dalam dua
+          langkah. Lebih sedikit kertas, lebih banyak waktu untuk menikmati
+          kota.
+        </p>
+
+        <dl class="about__facts">
+          <div>
+            <dt>2018</dt>
+            <dd>Tahun berdiri</dd>
+          </div>
+          <div>
+            <dt>24 jam</dt>
+            <dd>Resepsionis siaga</dd>
+          </div>
+          <div>
+            <dt>5 menit</dt>
+            <dd>Jalan kaki ke MRT Bendungan Hilir</dd>
+          </div>
+          <div>
+            <dt>100%</dt>
+            <dd>Kamar bebas asap rokok</dd>
+          </div>
+        </dl>
+
+        <div class="about__cta">
+          {{ if not .IsAuthed }}
+          <a class="button button--primary" href="/login">Masuk ke akun</a>
+          <a class="button button--secondary" href="#kamar"
+            >Lihat daftar kamar</a
+          >
+          {{ else }}
+          <a class="button button--primary" href="#kamar">Lihat daftar kamar</a>
+          {{ if eq .UserRole "admin" }}
+          <a class="button button--secondary" href="/admin">Buka dashboard</a>
+          {{ end }} {{ end }}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. ALUR RESERVASI -->
+  <section class="flow" aria-labelledby="flow-title">
+    <div class="flow__grid shell">
+      <div class="flow__media">
+        <img
+          src="/images/lobby-1920.jpg"
+          srcset="/images/lobby-900.jpg 900w, /images/lobby-1920.jpg 1920w"
+          sizes="(max-width: 960px) 100vw, 55vw"
+          alt="Lobi CheckInly dengan sofa hangat dan dinding kayu"
+          loading="lazy"
+        />
+      </div>
+      <div class="flow__copy">
+        <p class="eyebrow">Mudah dari awal</p>
+        <h2 class="heading" id="flow-title">
+          Check-in tiga langkah. Check-out dua langkah.
+        </h2>
+        <p class="body-copy">
+          Semua lewat akun Anda. Data diri terisi otomatis, pembayaran tercatat
+          rapi.
+        </p>
+
+        <div class="flow__lists">
+          <div class="flow-card">
+            <h3>Check-in</h3>
+            <ol class="steps">
+              <li>
+                <span>1</span>
+                <div>
+                  <strong>Cek ketersediaan</strong>Pilih kamar dan kelas yang
+                  sesuai.
+                </div>
+              </li>
+              <li>
+                <span>2</span>
+                <div>
+                  <strong>Isi data check-in</strong>Nama, email, dan telepon
+                  terisi dari akun.
+                </div>
+              </li>
+              <li>
+                <span>3</span>
+                <div>
+                  <strong>Bayar &amp; selesai</strong>Konfirmasi pembayaran,
+                  kamar siap.
+                </div>
+              </li>
+            </ol>
+          </div>
+          <div class="flow-card">
+            <h3>Check-out</h3>
+            <ol class="steps">
+              <li>
+                <span>1</span>
+                <div><strong>Cek kamar</strong>Lihat reservasi aktif Anda.</div>
+              </li>
+              <li>
+                <span>2</span>
+                <div>
+                  <strong>Konfirmasi check-out</strong>Tambahkan catatan bila
+                  perlu, selesai.
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. PILIHAN KAMAR (data dari GET /api/v1/rooms & /categories via axios) -->
+  <section class="rooms section" id="kamar" aria-labelledby="rooms-title">
+    <div class="shell">
+      <div class="rooms__head">
+        <div>
+          <p class="eyebrow">Pilihan kamar</p>
+          <h2 class="heading" id="rooms-title">
+            Temukan ruang istirahat Anda.
+          </h2>
+          <p class="lead">
+            Ketersediaan diperbarui langsung dari sistem reservasi kami.
+          </p>
+        </div>
+        <div
+          class="chips"
+          data-category-filter
+          role="group"
+          aria-label="Filter kelas kamar"
+          hidden
+        ></div>
+      </div>
+
+      <div
+        class="rooms__grid"
+        data-room-grid
+        aria-live="polite"
+        aria-busy="true"
+      >
+        <div class="room-card room-card--skeleton" aria-hidden="true">
+          <div class="room-card__media"></div>
+          <div class="room-card__body">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+        <div class="room-card room-card--skeleton" aria-hidden="true">
+          <div class="room-card__media"></div>
+          <div class="room-card__body">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+        <div class="room-card room-card--skeleton" aria-hidden="true">
+          <div class="room-card__media"></div>
+          <div class="room-card__body">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rooms__state" data-room-state hidden>
+        <p class="rooms__state-title" data-room-state-title></p>
+        <p class="rooms__state-text" data-room-state-text></p>
+        <button
+          class="button button--secondary"
+          type="button"
+          data-room-retry
+          hidden
+        >
+          Coba lagi
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CTA PENUTUP -->
+  <section class="closing" aria-labelledby="closing-title">
+    <div class="closing__inner shell">
+      <div>
+        <h2 class="heading" id="closing-title">
+          Perjalanan berikutnya dimulai di sini.
+        </h2>
+        <p>
+          Simpan data Anda sekali, lalu nikmati check-in tanpa formulir kertas.
+        </p>
+      </div>
+      <div class="closing__actions">
+        {{ if not .IsAuthed }}
+        <a class="button button--light" href="/register">Buat akun gratis</a>
+        <a class="button button--outline-light" href="/login">Masuk</a>
+        {{ else }}
+        <a class="button button--light" href="#kamar">Lihat daftar kamar</a>
+        {{ end }}
+      </div>
+    </div>
+  </section>
+</main>
+
+<div data-footer></div>
+
+<!-- Template kartu kamar, di-clone oleh home.js -->
+<template id="tpl-room-card">
+  <article class="room-card" data-room-card>
+    <div class="room-card__media">
+      <img data-room-img alt="" loading="lazy" />
+      <span class="badge" data-room-status></span>
+    </div>
+    <div class="room-card__body">
+      <p class="room-card__category" data-room-category></p>
+      <h3 class="room-card__title" data-room-title></h3>
+      <p class="room-card__desc" data-room-desc></p>
+      <p class="room-card__price">
+        <strong data-room-price></strong> <span>/ malam</span>
+      </p>
+    </div>
+  </article>
+</template>

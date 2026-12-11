@@ -1,76 +1,43 @@
-<!-- main.html -->
 <!doctype html>
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#102b2a" />
+    <meta name="theme-color" content="#7a1626" />
     <meta
       name="description"
-      content="Hotelku — pengalaman menginap yang lebih mudah dan nyaman."
+      content="CheckInly — hotel butik di pusat Jakarta dengan reservasi dan check-in yang ringkas."
     />
-    <!-- csrf -->
-    <meta name="csrf-token" content="{{.CSRFToken}}" />
+    <!-- CSRF: diisi backend lewat handlers.RenderData (boleh kosong) -->
+    <meta name="csrf-token" content="{{ .CSRFToken }}" />
     <title>{{ .Title }}</title>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      if (window.tailwind) {
-        tailwind.config = {
-          theme: {
-            extend: {
-              fontFamily: {
-                sans: ["DM Sans", "ui-sans-serif", "system-ui", "sans-serif"],
-              },
-              colors: {
-                hotel: {
-                  50: "#f1f6f3",
-                  100: "#e2ede7",
-                  200: "#c5dbcf",
-                  300: "#9fc2ad",
-                  400: "#76a88b",
-                  500: "#548c6c",
-                  600: "#3b7154",
-                  700: "#2d5943",
-                  800: "#244737",
-                  900: "#1d392e",
-                  950: "#102b2a",
-                },
-                sand: {
-                  50: "#fbfaf7",
-                  100: "#f4f0e8",
-                  200: "#e9e1d3",
-                },
-              },
-              boxShadow: {
-                soft: "0 24px 70px rgba(16, 43, 42, 0.10)",
-              },
-            },
-          },
-        };
-      }
-    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Tailwind CDN: preflight dimatikan agar reset dari globals.css yang dipakai -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/static/js/tailwind.config.js"></script>
+
     <link rel="stylesheet" href="/static/css/globals.css" />
-    <link rel="stylesheet" href="/static/css/auth.css" />
-    <!-- Axios CDN -->
+    <link rel="stylesheet" href="/static/css/components.css" />
+
+    <!-- Axios CDN + instance global window.api -->
     <script
       defer
       src="https://cdn.jsdelivr.net/npm/axios@1.20.0/dist/axios.min.js"
     ></script>
-
-    <!-- Global JavaScript -->
     <script defer src="/static/js/globals.js"></script>
-    <!-- Navbar every route -->
-    <script defer src="/static/js/navbar.js"></script>
+
+    <!-- Komponen reusable: dirender ke [data-navbar] dan [data-footer] -->
+    <script defer src="/static/js/components/navbar.js"></script>
+    <script defer src="/static/js/components/footer.js"></script>
   </head>
   <body
-    class="min-h-screen bg-sand-50 font-sans text-slate-800 antialiased"
     data-user-id="{{ .UserID }}"
     data-username="{{ .Username }}"
     data-email="{{ .UserEmail }}"
@@ -78,7 +45,12 @@
     data-role="{{ .UserRole }}"
     data-is-authed="{{ .IsAuthed }}"
   >
-    {{embed}}
-    <script src="/static/js/auth.js" defer></script>
+    <a class="skip-link" href="#konten">Lewati ke konten utama</a>
+
+    <!-- Template komponen. Tidak tampil sampai di-clone oleh JS. -->
+    <template id="tpl-navbar">{{ template "layouts/navbar" . }}</template>
+    <template id="tpl-footer">{{ template "layouts/footer" . }}</template>
+
+    {{ embed }}
   </body>
 </html>

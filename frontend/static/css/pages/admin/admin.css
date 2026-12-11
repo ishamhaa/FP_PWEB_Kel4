@@ -1,0 +1,64 @@
+/* =========================================================
+   /admin — view/pages/admin/index.html (versi sederhana)
+   ========================================================= */
+.admin {
+  min-height: calc(100vh - var(--header-h) - 120px);
+  background: var(--soft);
+}
+.admin__head .lead {
+  margin-top: 12px;
+}
+.admin__info {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 40px 0 24px;
+}
+.admin__info > div {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.admin__info dt {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.admin__info dd {
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+  font-size: 17px;
+  font-weight: 700;
+}
+.admin__note {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 24px;
+  color: var(--muted);
+  background: #fff;
+  border: 1px dashed #ddd2d3;
+  border-radius: var(--radius);
+}
+.admin__note strong {
+  color: var(--ink);
+}
+@media (max-width: 960px) {
+  .admin__info {
+    grid-template-columns: 1fr 1fr;
+  }
+  .admin__note {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+@media (max-width: 560px) {
+  .admin__info {
+    grid-template-columns: 1fr;
+  }
+  .admin__note .button {
+    width: 100%;
+  }
+}

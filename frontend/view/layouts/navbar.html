@@ -1,0 +1,131 @@
+<header class="site-header" data-site-header>
+  <div class="site-header__inner shell">
+    <a class="brand" href="/" aria-label="CheckInly, kembali ke beranda">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M4 20V9.5L12 4l8 5.5V20"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M9 20v-6h6v6"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </span>
+      <span class="brand__name">Check<span>Inly</span></span>
+    </a>
+
+    <nav
+      class="site-nav"
+      id="site-nav"
+      data-site-nav
+      aria-label="Navigasi utama"
+    >
+      <a class="site-nav__link" href="/#beranda" data-nav-section="beranda"
+        >Beranda</a
+      >
+      <a class="site-nav__link" href="/#tentang" data-nav-section="tentang"
+        >Tentang</a
+      >
+      <a class="site-nav__link" href="/#kamar" data-nav-section="kamar"
+        >Kamar</a
+      >
+      <a class="site-nav__link" href="/#kontak" data-nav-section="kontak"
+        >Kontak</a
+      >
+      {{ if eq .UserRole "admin" }}
+      <a class="site-nav__link" href="/admin" data-nav-path="/admin"
+        >Dashboard</a
+      >
+      {{ end }} {{ if not .IsAuthed }}
+      <div class="site-nav__guest">
+        <a class="button button--secondary" href="/register">Daftar</a>
+        <a class="button button--primary" href="/login">Masuk</a>
+      </div>
+      {{ end }}
+    </nav>
+
+    <div class="site-header__actions">
+      {{ if .IsAuthed }}
+      <div class="account-chip" aria-label="Akun aktif: {{ .Username }}">
+        <span class="account-chip__avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle
+              cx="12"
+              cy="8"
+              r="4"
+              stroke="currentColor"
+              stroke-width="1.8"
+            />
+            <path
+              d="M5 21v-1a7 7 0 0 1 14 0v1"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            />
+          </svg>
+        </span>
+        <span class="account-chip__text">
+          <strong>{{ .Username }}</strong>
+          <small>
+            {{ if eq .UserRole "admin" }}Administrator{{ else if eq .UserRole
+            "user" }}Tamu{{ else if eq .UserRole "cashier" }}Kasir{{ else }}{{
+            .UserRole }}{{ end }}
+          </small>
+        </span>
+      </div>
+      <button
+        class="icon-button"
+        type="button"
+        data-logout
+        aria-label="Keluar dari akun"
+        title="Keluar"
+      >
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <path
+            d="M10 16l-4-4 4-4M6 12h10"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+      {{ else }}
+      <div class="site-header__guest">
+        <a class="button button--ghost" href="/register">Daftar</a>
+        <a class="button button--primary" href="/login">Masuk</a>
+      </div>
+      {{ end }}
+
+      <button
+        class="icon-button nav-toggle"
+        type="button"
+        data-nav-toggle
+        aria-controls="site-nav"
+        aria-expanded="false"
+        aria-label="Buka menu navigasi"
+      >
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M4 7h16M4 12h16M4 17h16"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
