@@ -37,6 +37,7 @@ func main() {
 	// Static assets
 	app.Static("/static", "./frontend/static")
 	app.Static("/images", "./frontend/public/images")
+	app.Static("/favicon.ico", "./frontend/public/favicon.ico")
 
 	db := database.Connect(cfg)
 

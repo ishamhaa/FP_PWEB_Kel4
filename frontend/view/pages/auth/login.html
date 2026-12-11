@@ -1,206 +1,83 @@
-<main
-  class="auth-shell min-h-screen lg:grid lg:grid-cols-[minmax(0,1.04fr)_minmax(520px,0.96fr)]"
->
-  <section
-    class="auth-visual relative hidden min-h-screen overflow-hidden bg-hotel-950 lg:flex lg:flex-col lg:justify-between"
-  >
-    <div class="absolute inset-0 auth-photo"></div>
-    <div
-      class="absolute inset-0 bg-gradient-to-br from-hotel-950/85 via-hotel-950/75 to-hotel-950/100"
-    ></div>
+<!-- Route: GET /login  →  c.Render("pages/auth/login", …, "layouts/main")  (RedirectIfAuthed) -->
+<link rel="stylesheet" href="/static/css/pages/auth/auth.css" />
+<script defer src="/static/js/pages/auth/auth.js"></script>
 
-    <div class="relative z-10 flex items-center gap-3 px-12 pt-10 xl:px-16">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" fill="none" class="h-6 w-6">
-          <path
-            d="M5 26V13.5L16 6l11 7.5V26H5Z"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linejoin="round"
-          />
-          <path
-            d="M12 26v-8h8v8M10 13h.01M16 13h.01M22 13h.01"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-          />
-        </svg>
-      </span>
-      <span
-        class="font-display text-2xl font-extrabold tracking-tight text-white"
-        >hotelku<span class="text-emerald-300">.</span></span
-      >
-    </div>
+<div data-navbar></div>
 
-    <div class="relative z-10 max-w-2xl px-12 pb-16 xl:px-16 xl:pb-20">
-      <div
-        class="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold tracking-wide text-white/90 backdrop-blur-sm"
-      >
-        <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
-        YOUR STAY, MADE SIMPLE
-      </div>
-      <h1
-        class="font-display max-w-xl text-5xl font-semibold leading-[1.12] tracking-tight text-white xl:text-6xl"
-      >
-        Temukan nyamanmu, <span class="text-emerald-200">mulai dari sini.</span>
-      </h1>
-      <p class="mt-6 max-w-lg text-base leading-8 text-white/75 xl:text-lg">
-        Kelola pengalaman menginap dengan lebih praktis. Satu tempat untuk
-        perjalanan yang terasa lebih mudah.
+<main id="konten" class="auth">
+  <section class="auth__panel" aria-labelledby="login-title">
+    <div class="auth__form-wrap">
+      <p class="eyebrow">Selamat datang kembali</p>
+      <h1 class="heading" id="login-title">Masuk ke akun Anda</h1>
+      <p class="body-copy auth__intro">
+        Kelola reservasi, check-in, dan check-out dalam satu tempat.
       </p>
-      <div class="mt-12 flex items-center gap-4 text-sm text-white/80">
-        <div class="flex -space-x-2">
-          <span class="avatar-dot bg-[#d7b49a]">A</span>
-          <span class="avatar-dot bg-[#a9c5b2]">N</span>
-          <span class="avatar-dot bg-[#d7c58e]">R</span>
-        </div>
-        <p>Pengalaman yang nyaman, setiap saat.</p>
-      </div>
-    </div>
 
-    <p
-      class="relative z-10 px-12 pb-8 text-xs tracking-wide text-white/55 xl:px-16"
-    >
-      © 2026 Hotelku. Made for better stays.
-    </p>
-  </section>
-
-  <section
-    class="flex min-h-screen items-center justify-center px-5 py-10 sm:px-10 lg:px-12 xl:px-20"
-  >
-    <div class="w-full max-w-[440px]">
-      <a href="/login" class="mb-12 inline-flex items-center gap-2.5 lg:hidden">
-        <span class="brand-mark brand-mark-light" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none" class="h-5 w-5">
-            <path
-              d="M5 26V13.5L16 6l11 7.5V26H5Z"
+      <form class="auth-form" data-login-form novalidate>
+        <div class="alert alert--error" data-form-alert role="alert" hidden>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
               stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linejoin="round"
+              stroke-width="1.7"
             />
             <path
-              d="M12 26v-8h8v8M10 13h.01M16 13h.01M22 13h.01"
+              d="M12 8v4.5m0 3.5h.01"
               stroke="currentColor"
               stroke-width="1.8"
               stroke-linecap="round"
             />
           </svg>
-        </span>
-        <span
-          class="font-display text-2xl font-extrabold tracking-tight text-hotel-950"
-          >hotelku<span class="text-hotel-500">.</span></span
-        >
-      </a>
-
-      <div class="mb-9">
-        <p
-          class="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-hotel-600"
-        >
-          Selamat datang kembali
-        </p>
-        <h2
-          class="font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-[2.15rem]"
-        >
-          Masuk ke akunmu
-        </h2>
-        <p class="mt-3 text-sm leading-6 text-slate-500">
-          Lanjutkan perjalanan dan kelola kebutuhan hotelmu dengan mudah.
-        </p>
-      </div>
-
-      <form class="space-y-5" data-login-form>
-        <div>
-          <label
-            for="identity"
-            class="mb-2 block text-sm font-semibold text-slate-700"
-            >Identity</label
-          >
-          <div class="input-wrap">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-              class="input-icon"
-            >
-              <path
-                d="m3.5 6.75 8.5 6 8.5-6M5.25 5.5h13.5A1.75 1.75 0 0 1 20.5 7.25v9.5a1.75 1.75 0 0 1-1.75 1.75H5.25a1.75 1.75 0 0 1-1.75-1.75v-9.5A1.75 1.75 0 0 1 5.25 5.5Z"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
-            <input
-              id="identity"
-              name="identity"
-              type="text"
-              autocomplete="username"
-              placeholder="nama@email.com"
-              required
-              class="auth-input"
-            />
-          </div>
+          <p data-form-alert-text></p>
         </div>
 
-        <div>
-          <div class="mb-2 flex items-center justify-between gap-3">
-            <label
-              for="password"
-              class="block text-sm font-semibold text-slate-700"
-              >Password</label
-            >
-            <a
-              href="#"
-              class="text-xs font-semibold text-hotel-700 transition hover:text-hotel-500"
-              >Lupa password?</a
-            >
-          </div>
-          <div class="input-wrap">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-              class="input-icon"
-            >
-              <rect
-                x="4.5"
-                y="10"
-                width="15"
-                height="10.5"
-                rx="2"
-                stroke="currentColor"
-                stroke-width="1.6"
-              />
-              <path
-                d="M8 10V7a4 4 0 1 1 8 0v3M12 14v2.5"
-                stroke="currentColor"
-                stroke-width="1.6"
-                stroke-linecap="round"
-              />
-            </svg>
+        <div class="field">
+          <label class="field__label" for="identity">Username atau email</label>
+          <input
+            class="input"
+            id="identity"
+            name="identity"
+            type="text"
+            autocomplete="username"
+            placeholder="contoh: fkhrl"
+            required
+            minlength="3"
+            maxlength="32"
+            data-label="Username atau email"
+            aria-describedby="identity-error"
+          />
+          <p class="field__error" id="identity-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="password">Kata sandi</label>
+          <div class="field__control">
             <input
+              class="input input--with-action"
               id="password"
               name="password"
               type="password"
               autocomplete="current-password"
-              placeholder="Masukkan password"
+              placeholder="Minimal 8 karakter"
               required
-              class="auth-input pr-12"
-              data-password-input
+              minlength="8"
+              data-label="Kata sandi"
+              aria-describedby="password-error"
             />
-            <!--  -->
             <button
+              class="input-action"
               type="button"
-              class="password-toggle"
-              aria-label="Tampilkan password"
-              aria-pressed="false"
               data-password-toggle="password"
+              aria-label="Tampilkan kata sandi"
+              aria-pressed="false"
             >
               <svg
                 data-eye-open
                 viewBox="0 0 24 24"
                 fill="none"
-                class="h-5 w-5"
+                aria-hidden="true"
               >
                 <path
                   d="M2.75 12s3.25-6 9.25-6 9.25 6 9.25 6-3.25 6-9.25 6-9.25-6-9.25-6Z"
@@ -219,7 +96,8 @@
                 data-eye-closed
                 viewBox="0 0 24 24"
                 fill="none"
-                class="hidden h-5 w-5"
+                aria-hidden="true"
+                hidden
               >
                 <path
                   d="m3 3 18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c6 0 9.25 6 9.25 6a15.8 15.8 0 0 1-3.1 3.7M6.2 6.3C3.9 7.8 2.75 12 2.75 12s3.25 6 9.25 6c1.2 0 2.3-.25 3.3-.65"
@@ -230,92 +108,35 @@
               </svg>
             </button>
           </div>
+          <p class="field__error" id="password-error" hidden></p>
         </div>
 
-        <div class="flex items-center pt-0.5">
-          <label
-            class="inline-flex cursor-pointer items-center gap-2.5 text-sm text-slate-600"
-          >
-            <input
-              type="checkbox"
-              name="remember"
-              value="true"
-              class="h-4 w-4 rounded border-slate-300 accent-hotel-700 focus:ring-hotel-600"
-            />
-            Ingat saya
-          </label>
-        </div>
-
-        <!-- Login error -->
-        <div
-          data-login-error
-          class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-          role="alert"
-          aria-live="polite"
-        >
-          <div class="flex items-start gap-2.5">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              class="mt-0.5 h-4 w-4 shrink-0"
-              aria-hidden="true"
-            >
-              <circle
-                cx="12"
-                cy="12"
-                r="9"
-                stroke="currentColor"
-                stroke-width="1.7"
-              />
-              <path
-                d="M12 8v4m0 4h.01"
-                stroke="currentColor"
-                stroke-width="1.7"
-                stroke-linecap="round"
-              />
-            </svg>
-
-            <p data-login-error-message>Identity atau password salah.</p>
-          </div>
-        </div>
-
-        <button type="submit" class="primary-button group">
-          <span>Masuk</span>
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            class="h-5 w-5 transition-transform group-hover:translate-x-1"
-            aria-hidden="true"
-          >
-            <path
-              d="M4.5 12h14m-5.5-5.5L18.5 12 13 17.5"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
+        <button class="button button--primary button--block" type="submit">
+          <span class="spinner" aria-hidden="true"></span>
+          <span data-button-label>Masuk</span>
         </button>
       </form>
 
-      <div class="my-7 flex items-center gap-4">
-        <span class="h-px flex-1 bg-slate-200"></span>
-        <span class="text-xs text-slate-400">atau</span>
-        <span class="h-px flex-1 bg-slate-200"></span>
-      </div>
-
-      <p class="text-center text-sm text-slate-500">
-        Belum punya akun?
-        <a
-          href="/register"
-          class="ml-1 font-bold text-hotel-700 transition hover:text-hotel-500"
-          >Daftar sekarang</a
-        >
-      </p>
-      <p class="mt-12 text-center text-[11px] leading-5 text-slate-400">
-        Dengan masuk, kamu menyetujui Syarat &amp; Ketentuan serta Kebijakan
-        Privasi Hotelku.
+      <p class="auth__switch">
+        Belum punya akun? <a href="/register">Daftar sekarang</a>
       </p>
     </div>
   </section>
+
+  <aside class="auth__visual" aria-hidden="true">
+    <img
+      src="/images/lobby-1920.jpg"
+      srcset="/images/lobby-900.jpg 900w, /images/lobby-1920.jpg 1920w"
+      sizes="(max-width: 960px) 100vw, 50vw"
+      alt=""
+    />
+    <div class="auth__visual-scrim"></div>
+    <div class="auth__visual-caption">
+      <p>
+        &ldquo;Kembali ke tempat yang selalu membuat Anda merasa
+        diterima.&rdquo;
+      </p>
+      <span>Lobi CheckInly &middot; Jakarta Pusat</span>
+    </div>
+  </aside>
 </main>

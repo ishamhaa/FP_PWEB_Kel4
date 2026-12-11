@@ -11,6 +11,8 @@ import (
 var (
 	Layout = "layouts/main"
 	Auth   = "pages/auth"
+	Home   = "pages/home"
+	Admin  = "pages/admin"
 )
 
 func RegisterViewRoutes(
@@ -26,8 +28,8 @@ func RegisterViewRoutes(
 		})
 		fe.Get("/", func(c *fiber.Ctx) error {
 			return c.Render(
-				"pages/index",
-				handlers.RenderData(c, "Hotelku"),
+				Home+"/index",
+				handlers.RenderData(c, "CheckInly | Hotel Butik di Jakarta Pusat"),
 				Layout,
 			)
 		})
@@ -37,7 +39,7 @@ func RegisterViewRoutes(
 			func(c *fiber.Ctx) error {
 				return c.Render(
 					Auth+"/login",
-					handlers.RenderData(c, "Masuk | Hotelku"),
+					handlers.RenderData(c, "Masuk | CheckInly"),
 					Layout,
 				)
 			},
@@ -46,7 +48,7 @@ func RegisterViewRoutes(
 		fe.Get("/register", func(c *fiber.Ctx) error {
 			return c.Render(
 				Auth+"/register",
-				handlers.RenderData(c, "Buat Akun | Hotelku"),
+				handlers.RenderData(c, "Buat Akun | CheckInly"),
 				Layout,
 			)
 		})
@@ -56,8 +58,8 @@ func RegisterViewRoutes(
 			middlewares.AdminOnly(userService, cfg, userHandler),
 			func(c *fiber.Ctx) error {
 				return c.Render(
-					"pages/admin",
-					handlers.RenderData(c, "Dashboard | Hotelku"),
+					Admin+"/index",
+					handlers.RenderData(c, "Dashboard Admin | CheckInly"),
 					Layout,
 				)
 			},
