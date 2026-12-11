@@ -1,4 +1,3 @@
-
 package main
 
 import (
@@ -74,7 +73,7 @@ func main() {
 	coh := handlers.NewCheckOutHandler(cos, "check-out")
 
 	routes.RegisterViewRoutes(app, cfg, us, uh)
-	routes.RegisterAPIRoutes(app, uh, rh, ph, cih, coh, us, cfg)
+	routes.RegisterAPIRoutes(app, uh, rh, ch, ph, cih, coh, us, cfg)
 
 	log.Printf("%s is running at http://%s", cfg.App.Name, cfg.App.Address())
 	log.Fatal(app.Listen(cfg.App.Address()))
