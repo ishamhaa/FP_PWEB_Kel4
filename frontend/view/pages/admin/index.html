@@ -1,0 +1,44 @@
+<!-- Route: GET /admin  →  c.Render("pages/admin/index", …, "layouts/main")  (AdminOnly) -->
+<link rel="stylesheet" href="/static/css/pages/admin/admin.css" />
+
+<div data-navbar></div>
+
+<main id="konten" class="admin section">
+  <div class="shell">
+    <header class="admin__head">
+      <p class="eyebrow">Dashboard admin</p>
+      <h1 class="heading">Halo, {{ .Username }}.</h1>
+      <p class="lead">Anda masuk sebagai administrator CheckInly.</p>
+    </header>
+
+    <dl class="admin__info">
+      <div>
+        <dt>Username</dt>
+        <dd>{{ .Username }}</dd>
+      </div>
+      <div>
+        <dt>Email</dt>
+        <dd>{{ .UserEmail }}</dd>
+      </div>
+      <div>
+        <dt>Nomor telepon</dt>
+        <dd>{{ .UserNoTelp }}</dd>
+      </div>
+      <div>
+        <dt>Peran</dt>
+        <dd>Administrator</dd>
+      </div>
+    </dl>
+
+    <div class="admin__note">
+      <p>
+        <strong>Panel manajemen data sedang disiapkan.</strong> Pengelolaan
+        kamar, kategori, pengguna, check-in, check-out, dan pembayaran akan
+        tersedia di halaman ini.
+      </p>
+      <a class="button button--secondary" href="/">Kembali ke beranda</a>
+    </div>
+  </div>
+</main>
+
+<div data-footer></div>
