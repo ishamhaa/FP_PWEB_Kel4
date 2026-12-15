@@ -21,7 +21,7 @@ type RoomPayload struct {
 	ThumbnailUrl *string   `json:"thumbnail_url" validate:"omitempty,url"`
 	RoomStatus   string    `json:"room_status" validate:"required,max=96"`
 	PricePerDay  int       `json:"price_per_day" validate:"required"`
-	CategoryID   uuid.UUID `json:"category_id"`
+	CategoryID   uuid.UUID `json:"category_id" validate:"required"`
 }
 
 type RoomQueryParams struct {

@@ -29,11 +29,16 @@ func RoomEntityToDto(e *entities.Room) *dto.RoomResponse {
 }
 
 func RoomDtoToEntity(d *dto.RoomPayload) *entities.Room {
+	var thumbnailUrl string
+	if d.ThumbnailUrl != nil {
+		thumbnailUrl = *d.ThumbnailUrl
+	}
+
 	return &entities.Room{
 		RoomNumber:   d.RoomNumber,
 		Description:  d.Description,
 		RoomStatus:   d.RoomStatus,
-		ThumbnailUrl: *d.ThumbnailUrl,
+		ThumbnailUrl: thumbnailUrl,
 		PricePerDay:  d.PricePerDay,
 		CategoryID:   d.CategoryID,
 	}
