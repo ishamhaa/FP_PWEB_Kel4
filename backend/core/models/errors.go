@@ -15,6 +15,7 @@ var (
 	ErrDuplicate                = errors.New("duplicate value")
 	ErrMidtransOrderNotFound    = errors.New("midtrans oder_id not found")
 	ErrInvalidMidtransSignature = errors.New("midtrans signature key is not valid")
+	ErrInUse                    = errors.New("data is still in use")
 )
 
 func ErrDuplicateValue(field string) error {
@@ -22,4 +23,7 @@ func ErrDuplicateValue(field string) error {
 }
 func ErrInvalidParams(s string) error {
 	return errors.New(s + " url parameter is not valid")
+}
+func ErrInUseBy(what string) error {
+	return fmt.Errorf("%w by %s", ErrInUse, what)
 }

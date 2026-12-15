@@ -106,6 +106,8 @@ func handleError(ctx *fiber.Ctx, err error) error {
 		return Fail(ctx, fiber.StatusUnauthorized, err.Error())
 	case errors.Is(err, models.ErrDuplicate):
 		return Fail(ctx, fiber.StatusConflict, err.Error())
+	case errors.Is(err, models.ErrInUse):
+		return Fail(ctx, fiber.StatusConflict, err.Error())
 	case errors.Is(err, models.ErrInvalidParams("id")):
 		return Fail(ctx, fiber.StatusBadRequest, err.Error())
 	default:

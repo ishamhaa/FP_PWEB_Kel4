@@ -79,6 +79,15 @@ func (s *CategoryService) UpdateCategory(id uuid.UUID, data dto.CategoryPayload)
 }
 
 func (s *CategoryService) DeleteCategory(id uuid.UUID) (*dto.CategoryResponse, error) {
+
+	total, err := s.repo.CountRooms(id)
+	if err != nil {
+		return nil, err
+	}
+	if total > 0 {
+		return nil, models.ErrInUseBy("rooms")
+	}
+
 	deleted, err := s.repo.Delete(id)
 	if err != nil {
 		return nil, err
