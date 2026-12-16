@@ -12,6 +12,7 @@ import (
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/database"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/pkg/integrations"
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/helmet"
 	"github.com/gofiber/fiber/v2/middleware/limiter"
 	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/gofiber/fiber/v2/middleware/recover"
@@ -46,6 +47,20 @@ func main() {
 				"message": "too many requests, please try again later",
 			})
 		},
+	}))
+
+	app.Use(helmet.New(helmet.Config{
+		CrossOriginEmbedderPolicy: "unsafe-none",
+		ContentSecurityPolicy: "" +
+			"default-src 'self'; " +
+			"script-src 'self' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://app.sandbox.midtrans.com; " +
+			"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+			"font-src 'self' https://fonts.gstatic.com; " +
+			"img-src 'self' https: data:; " +
+			"connect-src 'self' https://app.sandbox.midtrans.com https://cdn.jsdelivr.net; " +
+			"frame-src https://app.sandbox.midtrans.com; " +
+			"form-action 'self' https://app.sandbox.midtrans.com; " +
+			"base-uri 'self'",
 	}))
 
 	// Static assets
