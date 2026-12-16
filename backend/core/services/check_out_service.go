@@ -1,4 +1,3 @@
-
 package services
 
 import (
@@ -21,38 +20,68 @@ func (s *CheckOutService) CreateCheckOut(
 	userID uuid.UUID,
 	data dto.CheckOutPayload,
 ) (*dto.CheckOutResponse, error) {
-	checkout, err := s.repo.CreateForUser(
-		userID,
-		data.RoomsID,
-		data.Note,
-	)
+	checkout, err := s.repo.CreateForUser(userID, data.RoomsID, data.Note)
 	if err != nil {
 		return nil, err
 	}
-
 	return maps.CheckOutEntityToDto(checkout), nil
 }
 
 func (s *CheckOutService) GetCheckOut(
-	params dto.QueryParamBase,
+	params dto.RoomQueryParams,
 ) ([]dto.CheckOutResponse, *dto.MetaRepo, error) {
 	page, limit := utils.PageAndLimit(params.Page, params.Limit)
-
-	checkouts, total, err := s.repo.FindAll(limit, page)
+	checkouts, total, err := s.repo.FindAll(limit, page, params.Category)
 	if err != nil {
 		return nil, nil, err
 	}
 
 	result := make([]dto.CheckOutResponse, 0, len(checkouts))
+	for i := range checkouts {
+		result = append(result, *maps.CheckOutEntityToDto(&checkouts[i]))
+	}
+	meta := maps.MetaRepo(limit, page, total, params)
+	return result, meta, nil
+}
 
-	for _, checkout := range checkouts {
-		result = append(
-			result,
-			*maps.CheckOutEntityToDto(&checkout),
-		)
+func (s *CheckOutService) GetMyCheckOut(
+	userID uuid.UUID,
+	params dto.RoomQueryParams,
+) ([]dto.CheckOutResponse, *dto.MetaRepo, error) {
+	page, limit := utils.PageAndLimit(params.Page, params.Limit)
+	checkouts, total, err := s.repo.FindByUserID(userID, limit, page, params.Category)
+	if err != nil {
+		return nil, nil, err
 	}
 
+	result := make([]dto.CheckOutResponse, 0, len(checkouts))
+	for i := range checkouts {
+		result = append(result, *maps.CheckOutEntityToDto(&checkouts[i]))
+	}
 	meta := maps.MetaRepo(limit, page, total, params)
-
 	return result, meta, nil
+}
+
+func (s *CheckOutService) GetCheckOutByID(id uuid.UUID) (*dto.CheckOutResponse, error) {
+	checkout, err := s.repo.FindByID(id)
+	if err != nil {
+		return nil, err
+	}
+	return maps.CheckOutEntityToDto(checkout), nil
+}
+
+func (s *CheckOutService) GetMyCheckOutByID(id, userID uuid.UUID) (*dto.CheckOutResponse, error) {
+	checkout, err := s.repo.FindByIDForUser(id, userID)
+	if err != nil {
+		return nil, err
+	}
+	return maps.CheckOutEntityToDto(checkout), nil
+}
+
+func (s *CheckOutService) DeleteCheckOut(id uuid.UUID) (*dto.CheckOutResponse, error) {
+	checkout, err := s.repo.Delete(id)
+	if err != nil {
+		return nil, err
+	}
+	return maps.CheckOutEntityToDto(checkout), nil
 }

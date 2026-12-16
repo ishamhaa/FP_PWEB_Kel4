@@ -1,35 +1,54 @@
 package maps
 
 import (
+	"time"
+
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models/dto"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models/entities"
 )
 
 func CheckInEntityToDto(e *entities.CheckIn) *dto.CheckInResponse {
+	if e == nil {
+		return nil
+	}
+	var deletedAt *time.Time
+	if e.DeletedAt.Valid {
+		deletedAt = &e.DeletedAt.Time
+	}
+
+	var userDto dto.UserServiceResponse
+	if u := UserEntityToDto(&e.User); u != nil {
+		userDto = *u
+	}
+
+	var roomDto dto.RoomResponse
+	if r := RoomEntityToDto(&e.Room); r != nil {
+		roomDto = *r
+	}
+
+	var paymentDto dto.PaymentResponse
+	if p := PaymentEntityToDto(&e.Payment); p != nil {
+		paymentDto = *p
+	}
+
 	return &dto.CheckInResponse{
-		ID:                  e.ID,
-		CreatedAt:           e.CreatedAt,
-		UpdatedAt:           e.UpdatedAt,
-		DeletedAt:           &e.DeletedAt.Time,
-		Name:                e.Name,
-		Note:                e.Note,
-		ReservationDuration: e.ReservationDuration,
-		UserID:              e.UserID,
-		RoomID:              e.RoomID,
-		User: dto.UserServiceResponse{
-			ID:       e.UserID,
-			Username: e.User.Username,
+		BaseEntityDto: dto.BaseEntityDto{
+			ID:        e.ID,
+			CreatedAt: e.CreatedAt,
+			UpdatedAt: e.UpdatedAt,
+			DeletedAt: deletedAt,
 		},
-		Room: dto.RoomResponse{
-			ID:         e.Room.ID,
-			RoomNumber: e.Room.RoomNumber,
+		CheckInPayload: dto.CheckInPayload{
+			Name:                e.Name,
+			Note:                e.Note,
+			ReservationDuration: e.ReservationDuration,
+			UserID:              e.UserID,
+			RoomID:              e.RoomID,
+			PaymentID:           e.PaymentID,
 		},
-		Payment: dto.PaymentResponse{
-			MidtransToken:       e.Payment.MidtransToken,
-			GrossAmount:         e.Payment.GrossAmount,
-			Status:              e.Payment.Status,
-			MidtransRedirectURL: e.Payment.MidtransRedirectURL,
-		},
+		User:    userDto,
+		Room:    roomDto,
+		Payment: paymentDto,
 	}
 }
 

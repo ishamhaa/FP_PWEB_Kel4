@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"errors"
-	"fmt"
 	"log"
 	"strings"
 
@@ -18,12 +17,10 @@ import (
 var validate = validator.New()
 
 func parseBody[T any](ctx *fiber.Ctx, out *T) error {
-	err := ctx.BodyParser(out)
-	if err != nil {
+	if err := ctx.BodyParser(out); err != nil {
 		return errors.New("Invalid body request")
 	}
-	err = validate.Struct(out)
-	if err != nil {
+	if err := validate.Struct(out); err != nil {
 		validationErrors := err.(validator.ValidationErrors)
 		messages := make([]string, 0, len(validationErrors))
 		for _, e := range validationErrors {
@@ -35,6 +32,14 @@ func parseBody[T any](ctx *fiber.Ctx, out *T) error {
 				message = e.Field() + " must be at least " + e.Param() + " characters"
 			case "max":
 				message = e.Field() + " must be at most " + e.Param() + " characters"
+			case "gt":
+				message = e.Field() + " must be greater than " + e.Param()
+			case "email":
+				message = e.Field() + " must be a valid email"
+			case "url":
+				message = e.Field() + " must be a valid url"
+			case "oneof":
+				message = e.Field() + " must be one of [" + e.Param() + "]"
 			default:
 				message = e.Field() + " is invalid"
 			}
@@ -56,17 +61,12 @@ func ParseIDQueryParam(ctx *fiber.Ctx) (uuid.UUID, error) {
 
 func ParseQueryParam[T any](c *fiber.Ctx) (*T, error) {
 	var params T
-
 	if err := c.QueryParser(&params); err != nil {
-		return nil, err
+		return nil, models.ErrBadRequest
 	}
-
-	fmt.Printf("Parsed params: %+v\n", params)
-
 	return &params, nil
 }
 
-// to send Failed response in JSON
 func Fail(ctx *fiber.Ctx, status int, msg string) error {
 	return ctx.Status(status).JSON(dto.ErrorResponse{
 		Success: false,
@@ -75,17 +75,13 @@ func Fail(ctx *fiber.Ctx, status int, msg string) error {
 	})
 }
 
-// to send success response in JSON
 func Success[T any](ctx *fiber.Ctx, status int, msg string, data T, meta *dto.MetaRepo) error {
 	var metaResponse *dto.MetaResponse
 
 	if meta != nil {
 		metaResponse = &dto.MetaResponse{
-			Limit:     meta.Limit,
-			Page:      meta.Page,
-			TotalRow:  meta.TotalRow,
+			MetaRepo:  *meta,
 			TotalPage: utils.CalcTotalPage(meta.TotalRow, meta.Limit),
-			Query:     meta.Query,
 		}
 	}
 
@@ -102,11 +98,20 @@ func handleError(ctx *fiber.Ctx, err error) error {
 	switch {
 	case errors.Is(err, models.ErrNotFound):
 		return Fail(ctx, fiber.StatusNotFound, err.Error())
-	case errors.Is(err, models.ErrInvalidCredential):
+	case errors.Is(err, models.ErrInvalidCredential),
+		errors.Is(err, models.ErrInvalidToken),
+		errors.Is(err, models.ErrNotLogin):
 		return Fail(ctx, fiber.StatusUnauthorized, err.Error())
-	case errors.Is(err, models.ErrDuplicate):
+	case errors.Is(err, models.ErrForbidden),
+		errors.Is(err, models.ErrNotAdmin),
+		errors.Is(err, models.ErrNotUser):
+		return Fail(ctx, fiber.StatusForbidden, err.Error())
+	case errors.Is(err, models.ErrDuplicate),
+		errors.Is(err, models.ErrInUse),
+		errors.Is(err, models.ErrRoomNotAvailable):
 		return Fail(ctx, fiber.StatusConflict, err.Error())
-	case errors.Is(err, models.ErrInvalidParams("id")):
+	case errors.Is(err, models.ErrInvalidParam),
+		errors.Is(err, models.ErrBadRequest):
 		return Fail(ctx, fiber.StatusBadRequest, err.Error())
 	default:
 		log.Printf("internal server error: %v", err)
@@ -145,13 +150,15 @@ func RenderData(c *fiber.Ctx, title string) fiber.Map {
 	}
 
 	return fiber.Map{
-		"Title":      title,
-		"CSRFToken":  c.Locals(configs.CtxCsrfKey),
-		"Username":   username,
-		"UserID":     userId,
-		"UserEmail":  userEmail,
-		"UserNoTelp": userNoTelp,
-		"UserRole":   userRole,
-		"IsAuthed":   isAuthed,
+		"Title":             title,
+		"CSRFToken":         c.Locals(configs.CtxCsrfKey),
+		"Username":          username,
+		"UserID":            userId,
+		"UserEmail":         userEmail,
+		"UserNoTelp":        userNoTelp,
+		"UserRole":          userRole,
+		"IsAuthed":          isAuthed,
+		"MidtransClientKey": c.Locals("midtrans_client_key"),
+		"MidtransSnapURL":   c.Locals("midtrans_snap_url"),
 	}
 }

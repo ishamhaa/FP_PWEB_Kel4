@@ -79,6 +79,12 @@ func (r *CategoryRepo) Replace(id uuid.UUID, data *entities.Category) (*entities
 	return &category, nil
 }
 
+func (r *CategoryRepo) CountRooms(id uuid.UUID) (int64, error) {
+	var total int64
+	err := r.db.Model(&entities.Room{}).Where("category_id = ?", id).Count(&total).Error
+	return total, err
+}
+
 func (r *CategoryRepo) Delete(id uuid.UUID) (*entities.Category, error) {
 	var category entities.Category
 
