@@ -61,4 +61,42 @@
   .admin__note .button {
     width: 100%;
   }
+.admin__panel {
+  margin: 0 0 24px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.admin__panel .heading--sm {
+  font-size: 22px;
+  margin: 4px 0 0;
+}
+.kategori-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 16px;
+  align-items: end;
+  margin: 20px 0 8px;
+}
+.kategori-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+}
+.kategori-table th,
+.kategori-table td {
+  text-align: left;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.kategori-table__actions {
+  display: flex;
+  gap: 8px;
+}
+@media (max-width: 760px) {
+  .kategori-form {
+    grid-template-columns: 1fr;
+  }
+}
 }

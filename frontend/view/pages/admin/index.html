@@ -35,6 +35,39 @@
       </div>
     </dl>
 
+    <section class="admin__panel" id="kategori-panel">
+      <div>
+        <p class="eyebrow">Kelola data</p>
+        <h2 class="heading heading--sm">Kategori Kamar</h2>
+      </div>
+
+      <form id="form-kategori" class="kategori-form" novalidate>
+        <div class="field">
+          <label class="field__label" for="kategori-name">Nama kategori</label>
+          <input class="input" id="kategori-name" name="name" type="text" required maxlength="200" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="kategori-description">Deskripsi</label>
+          <input class="input" id="kategori-description" name="description" type="text" required />
+        </div>
+        <button class="button button--primary" type="submit">Tambah Kategori</button>
+      </form>
+      <p id="kategori-form-error" class="field__error" role="alert" hidden></p>
+
+      <table class="kategori-table">
+        <thead>
+          <tr>
+            <th>Nama</th>
+            <th>Deskripsi</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="kategori-tbody">
+          <tr><td colspan="3">Memuat...</td></tr>
+        </tbody>
+      </table>
+    </section>
+
     <div class="admin__note">
       <p>
         <strong>Panel manajemen data sedang disiapkan.</strong> Pengelolaan
