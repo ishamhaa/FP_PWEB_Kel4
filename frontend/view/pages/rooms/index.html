@@ -1,0 +1,112 @@
+<link rel="stylesheet" href="/static/css/pages/rooms/rooms.css" />
+<script defer src="/static/js/pages/rooms/rooms.js"></script>
+
+<div data-navbar></div>
+
+<main id="konten">
+  <section class="rooms-hero" aria-labelledby="rooms-hero-title">
+    <img
+      class="rooms-hero__photo"
+      src="/images/lobby-1920.jpg"
+      srcset="/images/lobby-900.jpg 900w, /images/lobby-1920.jpg 1920w"
+      alt="Interior lobi hotel CheckInly"
+    />
+    <div class="rooms-hero__scrim" aria-hidden="true"></div>
+    <div class="rooms-hero__content shell">
+      <p class="eyebrow eyebrow--light">Pilihan Akomodasi</p>
+      <h1 class="heading" id="rooms-hero-title">Daftar Kamar CheckInly</h1>
+      <p class="rooms-hero__lead">
+        Pilih kamar yang sesuai dengan kebutuhan perjalanan Anda. Harga dapat
+        ditampilkan dalam Rupiah atau Dolar AS.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell">
+      <div class="rooms-toolbar">
+        <div
+          class="chips"
+          data-category-filter
+          role="group"
+          aria-label="Filter kategori kamar"
+        >
+          <button
+            class="chip"
+            type="button"
+            data-category=""
+            aria-pressed="true"
+          >
+            Semua
+          </button>
+        </div>
+
+        <div class="rooms-currency">
+          <label for="currency-select">Mata Uang:</label>
+          <div>
+            <select id="currency-select" class="input" data-currency-select>
+              <option value="IDR" selected>IDR (Rupiah)</option>
+              <option value="USD">USD (Dolar AS)</option>
+            </select>
+            <p class="rooms-currency__rate" data-rate-info hidden></p>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="rooms__grid"
+        data-room-grid
+        aria-live="polite"
+        aria-busy="true"
+      ></div>
+
+      <div class="rooms__state" data-room-state hidden>
+        <p class="rooms__state-title" data-room-state-title></p>
+        <p class="rooms__state-text" data-room-state-text></p>
+        <button
+          class="button button--secondary"
+          type="button"
+          data-room-retry
+          hidden
+        >
+          Coba Lagi
+        </button>
+      </div>
+
+      <div class="pagination" data-pagination hidden>
+        <p class="pagination__info" data-pagination-info></p>
+        <div class="pagination__controls">
+          <button class="button button--secondary" type="button" data-prev-page>
+            Sebelumnya
+          </button>
+          <button class="button button--secondary" type="button" data-next-page>
+            Berikutnya
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div data-footer></div>
+
+<template id="tpl-room-card">
+  <article class="room-card">
+    <div class="room-card__media">
+      <img data-room-img alt="" loading="lazy" />
+      <span class="badge" data-room-status></span>
+    </div>
+    <div class="room-card__body">
+      <p class="room-card__category" data-room-category></p>
+      <h2 class="room-card__title" data-room-title></h2>
+      <p class="room-card__desc" data-room-desc></p>
+      <div class="room-card__foot">
+        <p class="room-card__price">
+          <strong data-room-price></strong>
+          <span>/ malam</span>
+        </p>
+        <a class="button button--primary" data-room-detail>Detail</a>
+      </div>
+    </div>
+  </article>
+</template>
