@@ -1,6 +1,7 @@
 package services
 
 import (
+	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models/dto"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models/maps"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/repositories"
@@ -19,31 +20,18 @@ func NewPaymentService(repo *repositories.PaymentRepo, midtrans integrations.Mid
 }
 
 func (s *PaymentService) CreatePayment(data dto.PaymentPayload) (*dto.PaymentResponse, error) {
-	// will be generated from midtrans later
-	// fakeToken, err := utils.FakeToken(36)
-	// if err != nil {
-	// 	return nil, err
-	// }
-	// fakeURL, err := utils.FakeToken(255)
-	// if err != nil {
-	// 	return nil, err
-	// }
 	payment := maps.PaymentDtoToEntity(&data, nil, nil)
 	payment.ID = uuid.New()
-	err := s.midtrans.GenerateSnapURL(payment)
-	if err != nil {
+	if err := s.midtrans.GenerateSnapURL(payment); err != nil {
 		return nil, err
 	}
-	err = s.repo.Create(payment)
-	if err != nil {
+	if err := s.repo.Create(payment); err != nil {
 		return nil, err
 	}
 	return maps.PaymentEntityToDto(payment), nil
-
 }
 
 func (s *PaymentService) GetPayment(params dto.QueryParamBase) ([]dto.PaymentResponse, *dto.MetaRepo, error) {
-	var total int64
 	page, limit := utils.PageAndLimit(params.Page, params.Limit)
 	p, total, err := s.repo.FindAll(limit, page)
 	if err != nil {
@@ -51,8 +39,8 @@ func (s *PaymentService) GetPayment(params dto.QueryParamBase) ([]dto.PaymentRes
 	}
 
 	payments := make([]dto.PaymentResponse, 0, len(p))
-	for _, payment := range p {
-		payments = append(payments, *maps.PaymentEntityToDto(&payment))
+	for i := range p {
+		payments = append(payments, *maps.PaymentEntityToDto(&p[i]))
 	}
 	meta := maps.MetaRepo(limit, page, total, params)
 	return payments, meta, nil
@@ -66,21 +54,18 @@ func (s *PaymentService) GetPaymentByID(id uuid.UUID) (*dto.PaymentResponse, err
 	return maps.PaymentEntityToDto(payment), nil
 }
 
-// TODO
-// hanya dari sisi midtrans saja nanti
-func (s *PaymentService) UpdatePayment(id uuid.UUID, data dto.PaymentPayload) (*dto.PaymentResponse, error) {
-	p := maps.PaymentDtoToEntity(&data, nil, nil)
-	payment, err := s.repo.Replace(id, p)
+func (s *PaymentService) DeletePayment(id uuid.UUID) (*dto.PaymentResponse, error) {
+	count, err := s.repo.CountCheckIns(id)
 	if err != nil {
 		return nil, err
 	}
-	return maps.PaymentEntityToDto(payment), nil
-}
+	if count > 0 {
+		return nil, models.ErrInUseBy("check_ins")
+	}
 
-func (s *PaymentService) DeletePayment(id uuid.UUID) (*dto.PaymentResponse, error) {
 	payment, err := s.repo.Delete(id)
 	if err != nil {
 		return nil, err
 	}
-	return maps.PaymentEntityToDto(payment), err
+	return maps.PaymentEntityToDto(payment), nil
 }
