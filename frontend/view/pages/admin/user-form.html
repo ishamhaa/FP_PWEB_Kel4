@@ -1,0 +1,135 @@
+<link rel="stylesheet" href="/static/css/pages/admin/admin.css" />
+<script defer src="/static/js/pages/admin/user-form.js"></script>
+
+<div data-navbar></div>
+
+<main
+  id="konten"
+  class="admin section"
+  data-mode="{{ .FormMode }}"
+  data-entity-id="{{ .EntityID }}"
+>
+  <div class="shell" style="max-width: 720px">
+    <a
+      class="button button--secondary"
+      href="/admin#users"
+      style="margin-bottom: 24px"
+    >
+      ← Kembali ke Daftar Pengguna
+    </a>
+
+    <div class="admin__card">
+      <h1 class="heading" style="margin-bottom: 24px">
+        {{ if eq .FormMode "edit" }}Edit Pengguna{{ else }}Tambah Pengguna{{ end }}
+      </h1>
+
+      <div
+        class="alert alert--error"
+        data-form-alert
+        role="alert"
+        hidden
+        style="margin-bottom: 20px"
+      >
+        <p data-form-alert-text></p>
+      </div>
+
+      <form class="admin-form" data-user-form novalidate>
+        <div class="field">
+          <label class="field__label" for="usr-username">Username</label>
+          <input
+            class="input"
+            id="usr-username"
+            name="username"
+            type="text"
+            required
+            minlength="3"
+            maxlength="32"
+          />
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="usr-email">Email</label>
+          <input
+            class="input"
+            id="usr-email"
+            name="email"
+            type="email"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="usr-telp">Nomor Telepon</label>
+          <input
+            class="input"
+            id="usr-telp"
+            name="no_telp"
+            type="tel"
+            required
+            minlength="8"
+            maxlength="20"
+          />
+        </div>
+
+        <div class="field" data-role-field>
+          <label class="field__label" for="usr-role">Peran</label>
+          <select class="input" id="usr-role" name="role" required>
+            <option value="user">Tamu (user)</option>
+            <option value="cashier">Kasir (cashier)</option>
+            <option value="admin">Administrator (admin)</option>
+          </select>
+        </div>
+
+        <div class="field" data-current-role-field hidden>
+          <label class="field__label">Peran saat ini</label>
+          <p data-current-role></p>
+          <small>Perubahan peran belum tersedia.</small>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="usr-password">
+            {{ if eq .FormMode "edit" }}Kata Sandi Baru (Opsional){{ else }}Kata Sandi{{ end }}
+          </label>
+          <input
+            class="input"
+            id="usr-password"
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            placeholder="{{ if eq .FormMode "edit" }}Kosongkan jika tidak ingin mengganti{{ else }}Minimal 8 karakter{{ end }}"
+            minlength="8"
+            {{ if ne .FormMode "edit" }}required{{ end }}
+          />
+        </div>
+
+        {{ if ne .FormMode "edit" }}
+        <div class="field">
+          <label class="field__label" for="usr-confirm">
+            Konfirmasi Kata Sandi
+          </label>
+          <input
+            class="input"
+            id="usr-confirm"
+            name="confirm_password"
+            type="password"
+            autocomplete="new-password"
+            placeholder="Ketik ulang kata sandi"
+            minlength="8"
+            required
+          />
+        </div>
+        {{ end }}
+
+        <button
+          class="button button--primary"
+          type="submit"
+          data-submit-btn
+        >
+          Simpan Pengguna
+        </button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<div data-footer></div>
