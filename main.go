@@ -70,6 +70,9 @@ func main() {
 	cs := services.NewCategoryService(cr)
 	ch := handlers.NewCategoryHandler(cs, "categories")
 
+	// weather
+	wh := handlers.NewWeatherHandler()
+
 	// payments
 	pr := repositories.NewPaymentRepo(db)
 	pm := integrations.NewPaymentMidtrans(pr)
@@ -88,7 +91,7 @@ func main() {
 	coh := handlers.NewCheckOutHandler(cos, "check-out")
 
 	routes.RegisterViewRoutes(app, cfg, us, uh)
-	routes.RegisterAPIRoutes(app, uh, rh, ch, ph, cih, coh, us, cfg)
+	routes.RegisterAPIRoutes(app, uh, rh, ch, ph, cih, coh, wh, us, cfg)
 
 	log.Printf("%s is running at http://%s", cfg.App.Name, cfg.App.Address())
 	log.Fatal(app.Listen(cfg.App.Address()))

@@ -1,4 +1,3 @@
-
 package routes
 
 import (
@@ -19,6 +18,7 @@ func RegisterAPIRoutes(
 	ph *handlers.PaymentHandler,
 	cih *handlers.CheckInHandler,
 	coh *handlers.CheckOutHandler,
+	wh *handlers.WeatherHandler,
 	us *services.UserService,
 	cfg *configs.Config,
 ) {
@@ -45,6 +45,9 @@ func RegisterAPIRoutes(
 		v1.Post("/categories", middlewares.ApiRequireAdmin(us, cfg), ch.NewCategory)
 		v1.Put("/categories/:id", middlewares.ApiRequireAdmin(us, cfg), ch.UpdateCategory)
 		v1.Delete("/categories/:id", middlewares.ApiRequireAdmin(us, cfg), ch.DeleteCategory)
+
+		// weather
+		v1.Get("/weather", wh.GetWeather)
 
 		// payments
 		v1.Get("/payments", middlewares.ApiRequireAdmin(us, cfg), ph.GetAllPayment)

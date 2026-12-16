@@ -1,4 +1,5 @@
 <!-- Route: GET /admin  →  c.Render("pages/admin/index", …, "layouts/main")  (AdminOnly) -->
+<script defer src="/static/js/pages/admin/admin.js"></script>
 <link rel="stylesheet" href="/static/css/pages/admin/admin.css" />
 
 <div data-navbar></div>
@@ -27,6 +28,10 @@
       <div>
         <dt>Peran</dt>
         <dd>Administrator</dd>
+      </div>
+            <div id="cuaca-hotel">
+        <dt>Cuaca saat ini</dt>
+        <dd>Memuat...</dd>
       </div>
     </dl>
 
