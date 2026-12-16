@@ -1,3 +1,4 @@
+
 package middlewares
 
 import (
@@ -19,7 +20,6 @@ func RedirectIfAuthed(
 	return func(c *fiber.Ctx) error {
 		token := c.Cookies(configs.JWTAccessKey)
 
-		// Periksa access token jika tersedia.
 		if token != "" {
 			claims, err := utils.ParseJWT(token, cfg.Jwt.AccessSecret, "access")
 
@@ -41,6 +41,7 @@ func RedirectIfAuthed(
 		if err := userHandler.Refresh(c); err != nil {
 			return c.Next()
 		}
+
 		newToken := c.Cookies(configs.JWTAccessKey)
 
 		claims, err := utils.ParseJWT(
@@ -95,6 +96,7 @@ func SetUserData(
 
 		log.Printf("[SetUserData] Attached user: %s", user.Username)
 		c.Locals(configs.CtxUserKey, user)
+
 		return c.Next()
 	}
 }
@@ -105,6 +107,7 @@ func ApiRequireLogin(
 ) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		token := c.Cookies(configs.JWTAccessKey)
+
 		if token == "" {
 			return handlers.Fail(c, fiber.StatusUnauthorized, models.ErrNotLogin.Error())
 		}
@@ -116,8 +119,10 @@ func ApiRequireLogin(
 
 		user, err := userService.GetUser(claims.UserID)
 		if err != nil || user == nil {
-			return handlers.Fail(c, fiber.StatusUnauthorized, err.Error())
+			return handlers.Fail(c, fiber.StatusUnauthorized, models.ErrNotLogin.Error())
 		}
+
+		c.Locals(configs.CtxUserKey, user)
 
 		return c.Next()
 	}
@@ -129,6 +134,7 @@ func ApiRequireUser(
 ) fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		token := c.Cookies(configs.JWTAccessKey)
+
 		if token == "" {
 			return handlers.Fail(c, fiber.StatusUnauthorized, models.ErrNotLogin.Error())
 		}
@@ -140,12 +146,15 @@ func ApiRequireUser(
 
 		user, err := userService.GetUser(claims.UserID)
 		if err != nil || user == nil {
-			return handlers.Fail(c, fiber.StatusUnauthorized, err.Error())
+			return handlers.Fail(c, fiber.StatusUnauthorized, models.ErrNotLogin.Error())
 		}
 
 		if user.Role != "user" {
 			return handlers.Fail(c, fiber.StatusUnauthorized, models.ErrNotUser.Error())
 		}
+
+		c.Locals(configs.CtxUserKey, user)
+
 		return c.Next()
 	}
 }
