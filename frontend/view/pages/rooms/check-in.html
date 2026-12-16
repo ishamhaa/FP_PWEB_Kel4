@@ -1,0 +1,144 @@
+<link rel="stylesheet" href="/static/css/pages/rooms/rooms.css" />
+{{ if .MidtransSnapURL }}
+<script
+  src="{{ .MidtransSnapURL }}"
+  data-client-key="{{ .MidtransClientKey }}"
+></script>
+{{ end }}
+<script defer src="/static/js/pages/rooms/check-in.js"></script>
+
+<div data-navbar></div>
+
+<main id="konten" class="section" data-room-id="{{ .RoomID }}">
+  <div class="shell">
+    <a class="breadcrumb" href="/rooms/{{ .RoomID }}"
+      >← Kembali ke Detail Kamar</a
+    >
+
+    <header style="margin-bottom: 32px">
+      <p class="eyebrow">Reservasi &amp; Pembayaran</p>
+      <h1 class="heading">Formulir Check-In</h1>
+      <p class="lead">
+        Lengkapi detail tamu dan durasi menginap untuk melanjutkan pembayaran
+        via Midtrans.
+      </p>
+    </header>
+
+    <div class="alert alert--error" data-checkin-alert role="alert" hidden>
+      <p data-checkin-alert-text></p>
+    </div>
+
+    <div class="checkin-grid" data-checkin-container hidden>
+      <div class="detail-card">
+        <form class="checkin-form" data-checkin-form novalidate>
+          <div class="field">
+            <label class="field__label" for="guest-name">Nama Tamu</label>
+            <input
+              class="input"
+              id="guest-name"
+              name="name"
+              type="text"
+              required
+              maxlength="255"
+              value="{{ .Username }}"
+              placeholder="Nama lengkap tamu sesuai KTP"
+            />
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="duration"
+              >Durasi Menginap (Malam)</label
+            >
+            <input
+              class="input"
+              id="duration"
+              name="reservation_duration"
+              type="number"
+              min="1"
+              max="30"
+              value="1"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="note"
+              >Catatan Tambahan (Opsional)</label
+            >
+            <textarea
+              class="input"
+              id="note"
+              name="note"
+              rows="3"
+              placeholder="Misalnya: kamar bebas asap rokok, check-in malam, dll."
+            ></textarea>
+          </div>
+
+          <button
+            class="button button--primary button--block"
+            type="submit"
+            data-submit-btn
+          >
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Lanjutkan ke Pembayaran</span>
+          </button>
+        </form>
+
+        <div class="payment-fallback" data-payment-box hidden>
+          <strong>Reservasi berhasil dicatat!</strong>
+          <p class="body-copy" style="font-size: 14px">
+            Selesaikan pembayaran Anda melalui pop-up Midtrans. Jika jendela
+            pembayaran tidak muncul, gunakan tautan cadangan di bawah ini:
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 12px">
+            <button class="button button--primary" type="button" data-open-snap>
+              Buka Pop-Up Midtrans
+            </button>
+            <a
+              class="button button--secondary"
+              data-redirect-link
+              target="_blank"
+              rel="noopener"
+            >
+              Buka Link Pembayaran
+            </a>
+            <a class="button button--ghost" href="/my-reservation">
+              Lihat Reservasi Saya
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <aside class="summary-box">
+        <img
+          class="summary-box__img"
+          data-summary-img
+          src="/images/lobby-900.jpg"
+          alt=""
+        />
+        <p class="room-card__category" data-summary-category></p>
+        <h2 class="room-card__title" data-summary-title></h2>
+        <div class="summary-list">
+          <div>
+            <span>Pemesan</span>
+            <strong>{{ .Username }} ({{ .UserEmail }})</strong>
+          </div>
+          <div>
+            <span>Harga per malam</span>
+            <strong data-summary-price></strong>
+          </div>
+          <div>
+            <span>Durasi</span>
+            <strong data-summary-duration>1 malam</strong>
+          </div>
+        </div>
+        <div class="summary-total">
+          <span>Total Pembayaran</span>
+          <span data-summary-total></span>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<div data-footer></div>

@@ -1,16 +1,28 @@
 package maps
 
 import (
+	"time"
+
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models/dto"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models/entities"
 )
 
 func PaymentEntityToDto(e *entities.Payment) *dto.PaymentResponse {
+	if e == nil {
+		return nil
+	}
+	var deletedAt *time.Time
+	if e.DeletedAt.Valid {
+		deletedAt = &e.DeletedAt.Time
+	}
+
 	return &dto.PaymentResponse{
-		ID:                   e.ID,
-		CreatedAt:            e.CreatedAt,
-		UpdatedAt:            e.UpdatedAt,
-		DeletedAt:            &e.DeletedAt.Time,
+		BaseEntityDto: dto.BaseEntityDto{
+			ID:        e.ID,
+			CreatedAt: e.CreatedAt,
+			UpdatedAt: e.UpdatedAt,
+			DeletedAt: deletedAt,
+		},
 		MidtransPaymentID:    e.MidtransPaymentID,
 		MidtransSignatureKey: e.MidtransSignatureKey,
 		MidtransToken:        e.MidtransToken,
@@ -33,7 +45,7 @@ func PaymentDtoToEntity(d *dto.PaymentPayload, token *string, redirectUrl *strin
 	}
 	return &entities.Payment{
 		MidtransToken:       tok,
-		GrossAmount:         d.GrossAmount * int64(d.ReservationDuration), // dikalikan resevation duration, jadi frontend tanpa matematika
+		GrossAmount:         d.GrossAmount * int64(d.ReservationDuration),
 		MidtransRedirectURL: rUrl,
 	}
 }

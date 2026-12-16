@@ -1,7 +1,7 @@
-
 package services
 
 import (
+	"errors"
 	"strings"
 	"time"
 
@@ -38,7 +38,6 @@ func (s *UserService) issueJWT(id uuid.UUID, role string) (string, string, error
 	if err != nil {
 		return "", "", err
 	}
-
 	refresh, err := utils.SignJWT(id, role, "refresh", RefreshTTL, s.cfg.Jwt.RefreshSecret)
 	if err != nil {
 		return "", "", err
@@ -54,7 +53,7 @@ func (s *UserService) RegisterUser(data dto.RegisterUserPayload) (*dto.UserServi
 	if err == nil {
 		return nil, models.ErrDuplicateValue("email")
 	}
-	if err != models.ErrNotFound {
+	if !errors.Is(err, models.ErrNotFound) {
 		return nil, err
 	}
 
@@ -64,7 +63,7 @@ func (s *UserService) RegisterUser(data dto.RegisterUserPayload) (*dto.UserServi
 	if err == nil {
 		return nil, models.ErrDuplicateValue("username")
 	}
-	if err != models.ErrNotFound {
+	if !errors.Is(err, models.ErrNotFound) {
 		return nil, err
 	}
 
@@ -80,9 +79,7 @@ func (s *UserService) RegisterUser(data dto.RegisterUserPayload) (*dto.UserServi
 		Role:     data.Role,
 		Password: string(hash),
 	}
-
-	err = s.repo.Create(u)
-	if err != nil {
+	if err := s.repo.Create(u); err != nil {
 		return nil, err
 	}
 
@@ -117,13 +114,11 @@ func (s *UserService) Refresh(refreshToken string) (string, string, error) {
 	if err != nil {
 		return "", "", err
 	}
-
-	_, err = s.repo.FindByID(claims.UserID)
+	user, err := s.repo.FindByID(claims.UserID)
 	if err != nil {
 		return "", "", models.ErrInvalidToken
 	}
-
-	return s.issueJWT(claims.UserID, claims.Role)
+	return s.issueJWT(user.ID, user.Role)
 }
 
 func (s *UserService) GetUser(id uuid.UUID) (*dto.UserServiceResponse, error) {
@@ -131,74 +126,98 @@ func (s *UserService) GetUser(id uuid.UUID) (*dto.UserServiceResponse, error) {
 	if err != nil {
 		return nil, err
 	}
-
 	return maps.UserEntityToDto(u), nil
 }
 
-func (s *UserService) GetAllUsers(limit, page int) ([]dto.UserServiceResponse, int64, error) {
+func (s *UserService) GetAllUsers(params dto.QueryParamBase) ([]dto.UserServiceResponse, *dto.MetaRepo, error) {
+	page, limit := utils.PageAndLimit(params.Page, params.Limit)
 	users, total, err := s.repo.FindAll(limit, page)
 	if err != nil {
-		return nil, 0, err
+		return nil, nil, err
 	}
 
-	responses := make([]dto.UserServiceResponse, 0, len(users))
-
-	for _, user := range users {
-		responses = append(responses, *maps.UserEntityToDto(&user))
+	resp := make([]dto.UserServiceResponse, 0, len(users))
+	for i := range users {
+		resp = append(resp, *maps.UserEntityToDto(&users[i]))
 	}
-
-	return responses, total, nil
+	meta := maps.MetaRepo(limit, page, total, params)
+	return resp, meta, nil
 }
+func (s *UserService) UpdateUser(id uuid.UUID, actor *dto.UserServiceResponse, data dto.UpdateUserPayload) (*dto.UserServiceResponse, error) {
+	current, err := s.repo.FindByID(id)
+	if err != nil {
+		return nil, err
+	}
 
-func (s *UserService) UpdateUser(id uuid.UUID, data dto.UpdateUserPayload) (*dto.UserServiceResponse, error) {
-	username := strings.TrimSpace(data.Username)
+	if actor.ID != id {
+		if actor.Role != "admin" {
+			return nil, models.ErrForbidden
+		}
+		// Admin tidak berhak mengedit akun user biasa (maupun akun admin lain)
+		if current.Role == "user" || current.Role == "admin" {
+			return nil, models.ErrCannotEditUser
+		}
+	}
+
 	email := strings.TrimSpace(data.Email)
-	noTelp := strings.TrimSpace(data.NoTelp)
-
-	existingByEmail, err := s.repo.FindByEmailOrUsername(email)
-	if err == nil && existingByEmail.ID != id {
+	if existing, err := s.repo.FindByEmailOrUsername(email); err == nil && existing.ID != id {
 		return nil, models.ErrDuplicateValue("email")
-	}
-	if err != nil && err != models.ErrNotFound {
+	} else if err != nil && !errors.Is(err, models.ErrNotFound) {
 		return nil, err
 	}
 
-	existingByUsername, err := s.repo.FindByEmailOrUsername(username)
-	if err == nil && existingByUsername.ID != id {
+	username := strings.TrimSpace(data.Username)
+	if existing, err := s.repo.FindByEmailOrUsername(username); err == nil && existing.ID != id {
 		return nil, models.ErrDuplicateValue("username")
-	}
-	if err != nil && err != models.ErrNotFound {
+	} else if err != nil && !errors.Is(err, models.ErrNotFound) {
 		return nil, err
 	}
 
-	updates := &entities.User{
+	updateEntity := &entities.User{
 		Username: username,
 		Email:    email,
-		NoTelp:   noTelp,
+		NoTelp:   strings.TrimSpace(data.NoTelp),
+		Role:     current.Role,
 	}
 
-	if data.Password != nil && *data.Password != "" {
+	// Hanya admin yang sedang mengedit staf non-user/non-admin lain yang boleh mengubah role
+	if actor.Role == "admin" && actor.ID != id && data.Role != nil && *data.Role != "" {
+		updateEntity.Role = *data.Role
+	}
+
+	if data.Password != nil && strings.TrimSpace(*data.Password) != "" {
 		hash, err := bcrypt.GenerateFromPassword([]byte(*data.Password), bcrypt.DefaultCost)
 		if err != nil {
 			return nil, err
 		}
-
-		updates.Password = string(hash)
+		updateEntity.Password = string(hash)
 	}
 
-	updatedUser, err := s.repo.Replace(id, updates)
+	updated, err := s.repo.Replace(id, updateEntity)
 	if err != nil {
 		return nil, err
 	}
-
-	return maps.UserEntityToDto(updatedUser), nil
+	return maps.UserEntityToDto(updated), nil
 }
 
-func (s *UserService) DeleteUser(id uuid.UUID) (*dto.UserServiceResponse, error) {
-	deletedUser, err := s.repo.Delete(id)
+func (s *UserService) DeleteUser(id uuid.UUID, actor *dto.UserServiceResponse) (*dto.UserServiceResponse, error) {
+	if actor.Role != "admin" && actor.ID != id {
+		return nil, models.ErrForbidden
+	}
+
+	target, err := s.repo.FindByID(id)
 	if err != nil {
 		return nil, err
 	}
 
-	return maps.UserEntityToDto(deletedUser), nil
+	// Sesuai ROUTING.md: hapus akun asalkan bukan role admin
+	if target.Role == "admin" {
+		return nil, models.ErrInUseBy("admin role cannot be deleted")
+	}
+
+	deleted, err := s.repo.Delete(id)
+	if err != nil {
+		return nil, err
+	}
+	return maps.UserEntityToDto(deleted), nil
 }

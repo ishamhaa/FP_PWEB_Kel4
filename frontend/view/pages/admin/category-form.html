@@ -1,0 +1,67 @@
+<link rel="stylesheet" href="/static/css/pages/admin/admin.css" />
+<script defer src="/static/js/pages/admin/category-form.js"></script>
+
+<div data-navbar></div>
+
+<main
+  id="konten"
+  class="admin section"
+  data-mode="{{ .FormMode }}"
+  data-entity-id="{{ .EntityID }}"
+>
+  <div class="shell" style="max-width: 720px">
+    <a
+      class="button button--secondary"
+      href="/admin#categories"
+      style="margin-bottom: 24px"
+    >
+      ← Kembali ke Kategori
+    </a>
+
+    <div class="admin__card">
+      <h1 class="heading" style="margin-bottom: 24px">
+        {{ if eq .FormMode "edit" }}Edit Kategori{{ else }}Tambah Kategori
+        Baru{{ end }}
+      </h1>
+
+      <div
+        class="alert alert--error"
+        data-form-alert
+        role="alert"
+        hidden
+        style="margin-bottom: 20px"
+      >
+        <p data-form-alert-text></p>
+      </div>
+
+      <form class="admin-form" data-category-form novalidate>
+        <div class="field">
+          <label class="field__label" for="cat-name">Nama Kategori</label>
+          <input
+            class="input"
+            id="cat-name"
+            name="name"
+            type="text"
+            required
+            maxlength="200"
+          />
+        </div>
+        <div class="field">
+          <label class="field__label" for="cat-desc">Deskripsi</label>
+          <textarea
+            class="input"
+            id="cat-desc"
+            name="description"
+            rows="4"
+            required
+          ></textarea>
+        </div>
+        <button class="button button--primary" type="submit" data-submit-btn>
+          Simpan Kategori
+        </button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<div data-footer></div>

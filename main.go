@@ -75,18 +75,15 @@ func main() {
 	us := services.NewUserService(ur, cfg)
 	uh := handlers.NewUserHandler(us, !cfg.App.Debug, "user")
 
-	// rooms
-	rr := repositories.NewRoomRepo(db)
-	rs := services.NewRoomService(rr)
-	rh := handlers.NewRoomHandler(rs, "rooms")
-
 	// categories
 	cr := repositories.NewCategoryRepo(db)
 	cs := services.NewCategoryService(cr)
 	ch := handlers.NewCategoryHandler(cs, "categories")
 
-	// weather
-	wh := handlers.NewWeatherHandler()
+	// rooms
+	rr := repositories.NewRoomRepo(db)
+	rs := services.NewRoomService(rr, cr)
+	rh := handlers.NewRoomHandler(rs, "rooms")
 
 	// payments
 	pr := repositories.NewPaymentRepo(db)
@@ -97,14 +94,14 @@ func main() {
 
 	// check-in
 	cir := repositories.NewCheckInRepo(db)
-	cis := services.NewCheckInService(cir)
+	cis := services.NewCheckInService(cir, rr, pr)
 	cih := handlers.NewCheckInHandler(cis, "check-in")
 
 	// check-out
 	cor := repositories.NewCheckOutRepo(db)
 	cos := services.NewCheckOutService(cor)
 	coh := handlers.NewCheckOutHandler(cos, "check-out")
-
+	wh := handlers.NewWeatherHandler()
 	routes.RegisterViewRoutes(app, cfg, us, uh)
 	routes.RegisterAPIRoutes(app, uh, rh, ch, ph, cih, coh, wh, us, cfg)
 

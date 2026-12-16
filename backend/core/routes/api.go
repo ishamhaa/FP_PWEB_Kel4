@@ -1,4 +1,3 @@
-
 package routes
 
 import (
@@ -23,14 +22,16 @@ func RegisterAPIRoutes(
 	us *services.UserService,
 	cfg *configs.Config,
 ) {
-	v1 := router.Group(URLV1)
+	v1 := router.Group(URLV1, middlewares.ApiRateLimiter())
 	{
 		// auth
-		v1.Post("/auth/login", uh.Login)
-		v1.Post("/auth/register", uh.Register)
+		v1.Post("/auth/login", middlewares.AuthRateLimiter(), uh.Login)
+		v1.Post("/auth/register", middlewares.AuthRateLimiter(), uh.Register)
 		v1.Post("/auth/register-admin", middlewares.ApiRequireAdmin(us, cfg), uh.RegisterByAdmin)
 		v1.Post("/auth/logout", middlewares.ApiRequireLogin(us, cfg), uh.Logout)
+		v1.Get("/auth/me", middlewares.ApiRequireLogin(us, cfg), uh.Me)
 		v1.Post("/auth/me", middlewares.ApiRequireLogin(us, cfg), uh.Me)
+		v1.Get("/auth/refresh", uh.Refresh)
 		v1.Post("/auth/refresh", uh.Refresh)
 
 		// users
@@ -64,13 +65,20 @@ func RegisterAPIRoutes(
 
 		// check-in
 		v1.Get("/my-check-ins", middlewares.ApiRequireUser(us, cfg), cih.GetMyCheckIn)
-		v1.Get("/check-ins", middlewares.ApiRequireAdmin(us, cfg), cih.GetAllCheckIn)
+		v1.Get("/my-check-ins/:id", middlewares.ApiRequireUser(us, cfg), cih.GetMyCheckInByID)
+		v1.Post("/my-check-ins", middlewares.ApiRequireUser(us, cfg), cih.NewCheckIn)
 		v1.Post("/check-ins", middlewares.ApiRequireUser(us, cfg), cih.NewCheckIn)
+		v1.Get("/check-ins", middlewares.ApiRequireAdmin(us, cfg), cih.GetAllCheckIn)
+		v1.Get("/check-ins/:id", middlewares.ApiRequireAdmin(us, cfg), cih.GetCheckInByID)
 		v1.Delete("/check-ins/:id", middlewares.ApiRequireAdmin(us, cfg), cih.DeleteCheckIn)
 
 		// check-out
-		v1.Post("/check-outs", middlewares.ApiRequireUser(us, cfg), coh.NewCheckOut)
+		v1.Post("/check-outs", middlewares.ApiRequireLogin(us, cfg), coh.NewCheckOut)
+		v1.Get("/my-check-outs", middlewares.ApiRequireUser(us, cfg), coh.GetMyCheckOut)
+		v1.Get("/my-check-outs/:id", middlewares.ApiRequireUser(us, cfg), coh.GetMyCheckOutByID)
 		v1.Get("/check-outs", middlewares.ApiRequireAdmin(us, cfg), coh.GetAllCheckOut)
+		v1.Get("/check-outs/:id", middlewares.ApiRequireAdmin(us, cfg), coh.GetCheckOutByID)
+		v1.Delete("/check-outs/:id", middlewares.ApiRequireAdmin(us, cfg), coh.DeleteCheckOut)
 
 		// midtrans
 		v1.Post("/midtrans/notify", ph.MidtransNotification)

@@ -31,18 +31,17 @@ func (r *RoomRepo) FindAll(limit, page int, categoryName string) ([]entities.Roo
 
 	if categoryName != "" {
 		query = query.
-			Joins("JOIN categories ON categories.id = rooms.category_id").
+			Joins("JOIN categories ON categories.id = rooms.category_id AND categories.deleted_at IS NULL").
 			Where("categories.name ILIKE ?", categoryName+"%")
 	}
 
-	// Count total data berdasarkan filter menggunakan gorm.session
 	if err := query.Session(&gorm.Session{}).Count(&total).Error; err != nil {
 		return nil, 0, err
 	}
 
 	err := query.
 		Session(&gorm.Session{}).
-		Order("rooms.id DESC").
+		Order("rooms.room_number ASC").
 		Limit(limit).
 		Offset(utils.GetOffset(limit, page)).
 		Preload("Category").
@@ -68,33 +67,6 @@ func (r *RoomRepo) FindByID(id uuid.UUID) (*entities.Room, error) {
 	return &room, nil
 }
 
-func (r *RoomRepo) FindByCategoryName(categoryName string) ([]entities.Room, int64, error) {
-	rooms := []entities.Room{}
-	var total int64
-
-	query := r.db.
-		Model(&entities.Room{}).
-		Joins("JOIN categories ON categories.id = rooms.categories_id").
-		Where("categories.name = ?", categoryName)
-
-	err := query.Count(&total).Error
-	if err != nil {
-		return nil, 0, err
-	}
-
-	err = query.Order("rooms.room_number ASC").Find(&rooms).Error
-
-	if err != nil {
-		return nil, 0, err
-	}
-
-	if len(rooms) == 0 {
-		return nil, 0, models.ErrNotFound
-	}
-
-	return rooms, total, nil
-}
-
 func (r *RoomRepo) FindByRoomNumber(roomNumber int) (*entities.Room, error) {
 	var room entities.Room
 	err := r.db.Where("room_number = ?", roomNumber).Preload("Category").First(&room).Error
@@ -117,13 +89,12 @@ func (r *RoomRepo) Replace(id uuid.UUID, data *entities.Room) (*entities.Room, e
 	if resp.RowsAffected == 0 {
 		return nil, models.ErrNotFound
 	}
-	return &room, nil
+	return r.FindByID(id)
 }
 
 func (r *RoomRepo) Delete(id uuid.UUID) (*entities.Room, error) {
 	var room entities.Room
 
-	// Ambil room beserta category sebelum dihapus.
 	if err := r.db.
 		Preload("Category").
 		First(&room, "id = ?", id).Error; err != nil {
@@ -132,8 +103,8 @@ func (r *RoomRepo) Delete(id uuid.UUID) (*entities.Room, error) {
 		}
 		return nil, err
 	}
-	// Soft delete room.
-	resp := r.db.Clauses(clause.Returning{}).Delete(&room)
+
+	resp := r.db.Delete(&room)
 	if resp.Error != nil {
 		return nil, resp.Error
 	}

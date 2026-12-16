@@ -32,7 +32,6 @@ func (pm *PaymentMidtrans) UpdateFromMidtrans(
 	if err != nil {
 		return err
 	}
-
 	if p == nil {
 		return models.ErrNotFound
 	}
@@ -49,19 +48,16 @@ func (pm *PaymentMidtrans) UpdateFromMidtrans(
 		case "challenge":
 			p.Status = "challenge"
 		}
-
 	case "settlement":
 		p.Status = "success"
-
 	case "pending":
 		p.Status = "pending"
-
 	case "deny":
 		p.Status = "deny"
-
 	case "cancel", "expire":
 		p.Status = "failure"
 	}
+
 	fmt.Printf("midtrans: status=%q fraud=%q -> p.Status=%q\n",
 		resp.TransactionStatus, resp.FraudStatus, p.Status)
 
@@ -70,9 +66,17 @@ func (pm *PaymentMidtrans) UpdateFromMidtrans(
 		p.PaidAt = &now
 	}
 
-	fmt.Printf("My PAYMENT: %v\n\n", p)
-	_, err = pm.paymentRepo.Replace(uid, p)
-	return err
+	if _, err = pm.paymentRepo.Replace(uid, p); err != nil {
+		return err
+	}
+
+	if p.Status == "success" {
+		if err := pm.paymentRepo.MarkRoomOccupiedByPaymentID(uid); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 func NewPaymentMidtrans(repo *repositories.PaymentRepo) IPaymentMidtrans {

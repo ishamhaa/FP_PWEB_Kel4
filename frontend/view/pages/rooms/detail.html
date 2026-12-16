@@ -1,0 +1,59 @@
+<link rel="stylesheet" href="/static/css/pages/rooms/rooms.css" />
+<script defer src="/static/js/pages/rooms/detail.js"></script>
+
+<div data-navbar></div>
+
+<main id="konten" class="section" data-room-id="{{ .RoomID }}">
+  <div class="shell">
+    <a class="breadcrumb" href="/rooms">← Kembali ke Daftar Kamar</a>
+
+    <div class="alert alert--error" data-detail-alert role="alert" hidden>
+      <p data-detail-alert-text></p>
+    </div>
+
+    <div class="detail-grid" data-detail-container hidden>
+      <div class="detail-media">
+        <img data-room-img src="/images/lobby-900.jpg" alt="Foto kamar" />
+      </div>
+
+      <div class="detail-card">
+        <span class="badge" data-room-status></span>
+        <p class="eyebrow" style="margin-top: 16px" data-room-category></p>
+        <h1 class="heading" data-room-title></h1>
+        <p class="body-copy" style="margin-top: 16px" data-room-desc></p>
+
+        <div class="detail-price">
+          <span>Harga per malam</span>
+          <strong data-room-price></strong>
+        </div>
+
+        <dl class="detail-meta">
+          <div>
+            <dt>Nomor Kamar</dt>
+            <dd data-room-number></dd>
+          </div>
+          <div>
+            <dt>Kelas Kamar</dt>
+            <dd data-room-cat-name></dd>
+          </div>
+          <div>
+            <dt>Status Ketersediaan</dt>
+            <dd data-room-status-text></dd>
+          </div>
+        </dl>
+
+        <div data-detail-actions>
+          <a
+            class="button button--primary button--block"
+            data-book-cta
+            href="/rooms/{{ .RoomID }}/check-in"
+          >
+            Pesan Sekarang
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div data-footer></div>
