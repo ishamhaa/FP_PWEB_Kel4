@@ -32,13 +32,18 @@
       <a class="site-nav__link" href="/#tentang" data-nav-section="tentang"
         >Tentang</a
       >
-      <a class="site-nav__link" href="/#kamar" data-nav-section="kamar"
-        >Kamar</a
-      >
+      <a class="site-nav__link" href="/rooms" data-nav-path="/rooms">Kamar</a>
       <a class="site-nav__link" href="/#kontak" data-nav-section="kontak"
         >Kontak</a
       >
-      {{ if eq .UserRole "admin" }}
+      {{ if eq .UserRole "user" }}
+      <a
+        class="site-nav__link"
+        href="/my-reservation"
+        data-nav-path="/my-reservation"
+        >Reservasi Saya</a
+      >
+      {{ end }} {{ if eq .UserRole "admin" }}
       <a class="site-nav__link" href="/admin" data-nav-path="/admin"
         >Dashboard</a
       >
@@ -52,7 +57,12 @@
 
     <div class="site-header__actions">
       {{ if .IsAuthed }}
-      <div class="account-chip" aria-label="Akun aktif: {{ .Username }}">
+      <a
+        class="account-chip"
+        href="/my-account"
+        aria-label="Kelola akun: {{ .Username }}"
+        title="Pengaturan Akun"
+      >
         <span class="account-chip__avatar" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
             <circle
@@ -78,7 +88,7 @@
             .UserRole }}{{ end }}
           </small>
         </span>
-      </div>
+      </a>
       <button
         class="icon-button"
         type="button"
