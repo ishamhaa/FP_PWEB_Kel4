@@ -1,0 +1,134 @@
+/* =========================================================
+   /my-reservation, /my-check-ins/:id, /my-check-outs/:id
+   ========================================================= */
+
+.res-hero {
+  position: relative;
+  display: flex;
+  min-height: 34svh;
+  align-items: flex-end;
+  overflow: hidden;
+  color: #fff;
+  background: #2b1d20;
+  isolation: isolate;
+}
+.res-hero__photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.res-hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    0deg,
+    rgba(26, 14, 17, 0.88) 0%,
+    rgba(26, 14, 17, 0.45) 60%,
+    rgba(26, 14, 17, 0.2) 100%
+  );
+}
+.res-hero__content {
+  padding-block: 56px 36px;
+}
+
+.res-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 32px;
+}
+.res-tab {
+  min-height: 42px;
+  padding: 0 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.res-tab[aria-selected="true"] {
+  color: #fff;
+  background: var(--brand);
+  border-color: var(--brand);
+}
+
+.res-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.res-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.res-card__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: var(--soft);
+}
+.res-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.res-card__media .badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+.res-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 24px;
+}
+.res-card__desc {
+  display: -webkit-box;
+  flex: 1;
+  margin-top: 8px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 14px;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  text-overflow: ellipsis;
+}
+.res-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.checkout-panel {
+  margin-top: 24px;
+  padding: 24px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  display: grid;
+  gap: 16px;
+}
+
+@media (max-width: 1024px) {
+  .res-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .res-grid {
+    grid-template-columns: 1fr;
+  }
+}
