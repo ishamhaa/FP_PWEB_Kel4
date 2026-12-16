@@ -15,41 +15,13 @@ func AdminOnly(
 	userHandler *handlers.UserHandler,
 ) fiber.Handler {
 	return func(c *fiber.Ctx) error {
-		token := c.Cookies(configs.JWTAccessKey)
-
-		claims, err := utils.ParseJWT(token, cfg.Jwt.AccessSecret, "access")
-
-		if err != nil {
-			refreshToken := c.Cookies(configs.JWTRefreshKey)
-
-			if refreshToken == "" {
-				return c.Redirect("/login", fiber.StatusSeeOther)
-			}
-			err = userHandler.Refresh(c)
-
-			if err != nil {
-				return c.Redirect("/login", fiber.StatusSeeOther)
-			}
-
-			newToken := c.Cookies(configs.JWTAccessKey)
-
-			claims, err = utils.ParseJWT(newToken, cfg.Jwt.AccessSecret, "access")
-
-			if err != nil {
-				return c.Redirect("/login", fiber.StatusSeeOther)
-			}
-		}
-
-		user, err := userService.GetUser(claims.UserID)
-
-		if err != nil || user == nil {
+		user := resolveWebUser(c, userHandler, userService, cfg)
+		if user == nil {
 			return c.Redirect("/login", fiber.StatusSeeOther)
 		}
-
 		if user.Role != "admin" {
 			return c.Redirect(utils.GetReferer(c), fiber.StatusSeeOther)
 		}
-
 		return c.Next()
 	}
 }
@@ -59,23 +31,12 @@ func ApiRequireAdmin(
 	cfg *configs.Config,
 ) fiber.Handler {
 	return func(c *fiber.Ctx) error {
-		token := c.Cookies(configs.JWTAccessKey)
-		if token == "" {
-			return handlers.Fail(c, fiber.StatusUnauthorized, models.ErrNotLogin.Error())
-		}
-
-		claims, err := utils.ParseJWT(token, cfg.Jwt.AccessSecret, "access")
+		user, err := authenticateAPI(c, userService, cfg)
 		if err != nil {
 			return handlers.Fail(c, fiber.StatusUnauthorized, err.Error())
 		}
-
-		user, err := userService.GetUser(claims.UserID)
-		if err != nil || user == nil {
-			return handlers.Fail(c, fiber.StatusUnauthorized, err.Error())
-		}
-
 		if user.Role != "admin" {
-			return handlers.Fail(c, fiber.StatusUnauthorized, models.ErrNotAdmin.Error())
+			return handlers.Fail(c, fiber.StatusForbidden, models.ErrNotAdmin.Error())
 		}
 		return c.Next()
 	}
