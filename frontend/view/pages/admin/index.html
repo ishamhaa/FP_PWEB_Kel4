@@ -68,6 +68,63 @@
       </table>
     </section>
 
+    <section class="admin__panel" id="room-panel">
+      <div>
+        <p class="eyebrow">Kelola data</p>
+        <h2 class="heading heading--sm">Kamar</h2>
+      </div>
+
+      <form id="form-room" class="kategori-form" novalidate>
+        <div class="field">
+          <label class="field__label" for="room-number">Nomor kamar</label>
+          <input class="input" id="room-number" name="room_number" type="number" min="1" required />
+        </div>
+        <div class="field">
+          <label class="field__label" for="room-category">Kategori</label>
+          <select class="input" id="room-category" name="category_id" required>
+            <option value="">Pilih kategori</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="room-status">Status</label>
+          <select class="input" id="room-status" name="room_status" required>
+            <option value="available">available</option>
+            <option value="occupied">occupied</option>
+            <option value="maintenance">maintenance</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="room-price">Harga per malam</label>
+          <input class="input" id="room-price" name="price_per_day" type="number" min="0" required />
+        </div>
+        <div class="field">
+          <label class="field__label" for="room-description">Deskripsi</label>
+          <input class="input" id="room-description" name="description" type="text" required />
+        </div>
+        <div class="field">
+          <label class="field__label" for="room-thumbnail">URL foto (opsional)</label>
+          <input class="input" id="room-thumbnail" name="thumbnail_url" type="url" placeholder="https://..." />
+        </div>
+        <button class="button button--primary" type="submit">Tambah Kamar</button>
+      </form>
+      <p id="room-form-error" class="field__error" role="alert" hidden></p>
+
+      <table class="kategori-table">
+        <thead>
+          <tr>
+            <th>No. Kamar</th>
+            <th>Kategori</th>
+            <th>Status</th>
+            <th>Harga</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="room-tbody">
+          <tr><td colspan="5">Memuat...</td></tr>
+        </tbody>
+      </table>
+    </section>
+
     <div class="admin__note">
       <p>
         <strong>Panel manajemen data sedang disiapkan.</strong> Pengelolaan
