@@ -1,3 +1,4 @@
+
 <header class="site-header" data-site-header>
   <div class="site-header__inner shell">
     <a class="brand" href="/" aria-label="CheckInly, kembali ke beranda">
@@ -26,23 +27,26 @@
       data-site-nav
       aria-label="Navigasi utama"
     >
-      <a class="site-nav__link" href="/#beranda" data-nav-section="beranda"
-        >Beranda</a
-      >
-      <a class="site-nav__link" href="/#tentang" data-nav-section="tentang"
-        >Tentang</a
-      >
-      <a class="site-nav__link" href="/#kamar" data-nav-section="kamar"
-        >Kamar</a
-      >
-      <a class="site-nav__link" href="/#kontak" data-nav-section="kontak"
-        >Kontak</a
-      >
+      <a class="site-nav__link" href="/#beranda" data-nav-section="beranda">
+        Beranda
+      </a>
+      <a class="site-nav__link" href="/#tentang" data-nav-section="tentang">
+        Tentang
+      </a>
+      <a class="site-nav__link" href="/#kamar" data-nav-section="kamar">
+        Kamar
+      </a>
+      <a class="site-nav__link" href="/#kontak" data-nav-section="kontak">
+        Kontak
+      </a>
+
       {{ if eq .UserRole "admin" }}
-      <a class="site-nav__link" href="/admin" data-nav-path="/admin"
-        >Dashboard</a
-      >
-      {{ end }} {{ if not .IsAuthed }}
+      <a class="site-nav__link" href="/admin" data-nav-path="/admin">
+        Dashboard
+      </a>
+      {{ end }}
+
+      {{ if not .IsAuthed }}
       <div class="site-nav__guest">
         <a class="button button--secondary" href="/register">Daftar</a>
         <a class="button button--primary" href="/login">Masuk</a>
@@ -52,7 +56,11 @@
 
     <div class="site-header__actions">
       {{ if .IsAuthed }}
-      <div class="account-chip" aria-label="Akun aktif: {{ .Username }}">
+      <a
+        class="account-chip"
+        href="/my-account"
+        aria-label="Buka akun saya"
+      >
         <span class="account-chip__avatar" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
             <circle
@@ -78,7 +86,8 @@
             .UserRole }}{{ end }}
           </small>
         </span>
-      </div>
+      </a>
+
       <button
         class="icon-button"
         type="button"

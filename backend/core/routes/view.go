@@ -1,3 +1,4 @@
+
 package routes
 
 import (
@@ -10,10 +11,12 @@ import (
 )
 
 var (
-	Layout = "layouts/main"
-	Auth   = "pages/auth"
-	Home   = "pages/home"
-	Admin  = "pages/admin"
+	Layout       = "layouts/main"
+	Auth         = "pages/auth"
+	Home         = "pages/home"
+	Admin        = "pages/admin"
+	Account      = "pages/account"
+	Reservations = "pages/reservations"
 )
 
 func RegisterViewRoutes(
@@ -24,6 +27,7 @@ func RegisterViewRoutes(
 ) {
 	fe := r.Group("/", middlewares.SetUserData(userService, cfg))
 	{
+		// API Playground
 		fe.Get("/api-playground", func(c *fiber.Ctx) error {
 			return c.Render(
 				"playground/api",
@@ -31,6 +35,7 @@ func RegisterViewRoutes(
 			)
 		})
 
+		// Home
 		fe.Get("/", func(c *fiber.Ctx) error {
 			return c.Render(
 				Home+"/index",
@@ -39,6 +44,7 @@ func RegisterViewRoutes(
 			)
 		})
 
+		// Login
 		fe.Get(
 			"/login",
 			middlewares.RedirectIfAuthed(userHandler, userService, cfg),
@@ -51,10 +57,78 @@ func RegisterViewRoutes(
 			},
 		)
 
+		// Register
 		fe.Get("/register", func(c *fiber.Ctx) error {
 			return c.Render(
 				Auth+"/register",
 				handlers.RenderData(c, "Buat Akun | CheckInly"),
+				Layout,
+			)
+		})
+
+		// My Account
+		fe.Get("/my-account", func(c *fiber.Ctx) error {
+			if handlers.GetUserFromLocals(c) == nil {
+				return c.Redirect("/login", fiber.StatusSeeOther)
+			}
+
+			return c.Render(
+				Account+"/index",
+				handlers.RenderData(c, "Akun Saya | CheckInly"),
+				Layout,
+			)
+		})
+
+		// My Reservations
+		fe.Get("/my-reservation", func(c *fiber.Ctx) error {
+			if handlers.GetUserFromLocals(c) == nil {
+				return c.Redirect("/login", fiber.StatusSeeOther)
+			}
+
+			return c.Render(
+				Reservations+"/index",
+				handlers.RenderData(c, "Reservasi Saya | CheckInly"),
+				Layout,
+			)
+		})
+
+		// Redirect old reservation URL
+		fe.Get("/rooms/reserved", func(c *fiber.Ctx) error {
+			if handlers.GetUserFromLocals(c) == nil {
+				return c.Redirect("/login", fiber.StatusSeeOther)
+			}
+
+			return c.Redirect("/my-reservation", fiber.StatusSeeOther)
+		})
+
+		// My Check-In Detail
+		fe.Get("/my-check-ins/:id", func(c *fiber.Ctx) error {
+			if handlers.GetUserFromLocals(c) == nil {
+				return c.Redirect("/login", fiber.StatusSeeOther)
+			}
+
+			data := handlers.RenderData(c, "Detail Reservasi | CheckInly")
+			data["CheckInID"] = c.Params("id")
+
+			return c.Render(
+				Reservations+"/check-in-detail",
+				data,
+				Layout,
+			)
+		})
+
+		// My Check-Out Detail
+		fe.Get("/my-check-outs/:id", func(c *fiber.Ctx) error {
+			if handlers.GetUserFromLocals(c) == nil {
+				return c.Redirect("/login", fiber.StatusSeeOther)
+			}
+
+			data := handlers.RenderData(c, "Detail Check-Out | CheckInly")
+			data["CheckOutID"] = c.Params("id")
+
+			return c.Render(
+				Reservations+"/check-out-detail",
+				data,
 				Layout,
 			)
 		})

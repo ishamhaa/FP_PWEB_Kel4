@@ -1,0 +1,173 @@
+
+<link rel="stylesheet" href="/static/css/pages/rooms/rooms.css" />
+<script defer src="/static/js/pages/account/account.js"></script>
+
+<div data-navbar></div>
+
+<main id="konten" class="section">
+  <div class="shell" style="max-width: 680px">
+    <p class="eyebrow">Pengaturan Akun</p>
+    <h1 class="heading">Akun Saya</h1>
+    <p class="lead" style="margin-top: 8px">
+      Perbarui informasi profil Anda atau kelola status akun.
+    </p>
+
+    <div class="detail-card" style="margin-top: 32px">
+      <div
+        class="alert"
+        data-account-alert
+        role="alert"
+        hidden
+        style="margin-bottom: 20px"
+      >
+        <p data-account-alert-text></p>
+      </div>
+
+      <form class="checkin-form" data-account-form novalidate>
+        <div class="field">
+          <label class="field__label" for="acc-username">
+            Username
+          </label>
+          <input
+            class="input"
+            id="acc-username"
+            name="username"
+            type="text"
+            required
+            minlength="3"
+            maxlength="32"
+            value="{{ .Username }}"
+          />
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="acc-email">
+            Email
+          </label>
+          <input
+            class="input"
+            id="acc-email"
+            name="email"
+            type="email"
+            required
+            value="{{ .UserEmail }}"
+          />
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="acc-telp">
+            Nomor Telepon
+          </label>
+          <input
+            class="input"
+            id="acc-telp"
+            name="no_telp"
+            type="tel"
+            required
+            minlength="8"
+            maxlength="20"
+            value="{{ .UserNoTelp }}"
+          />
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="acc-password">
+            Kata Sandi Baru (Opsional)
+          </label>
+
+          <div class="field__control">
+            <input
+              class="input input--with-action"
+              id="acc-password"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              placeholder="Kosongkan jika tidak ingin mengganti"
+            />
+
+            <button
+              class="input-action"
+              type="button"
+              data-password-toggle="acc-password"
+              aria-label="Tampilkan kata sandi"
+              aria-pressed="false"
+            >
+              <svg
+                data-eye-open
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M2.75 12s3.25-6 9.25-6 9.25 6 9.25 6-3.25 6-9.25 6-9.25-6-9.25-6Z"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                />
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="2.5"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                />
+              </svg>
+
+              <svg
+                data-eye-closed
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                hidden
+              >
+                <path
+                  d="m3 3 18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c6 0 9.25 6 9.25 6a15.8 15.8 0 0 1-3.1 3.7M6.2 6.3C3.9 7.8 2.75 12 2.75 12s3.25 6 9.25 6c1.2 0 2.3-.25 3.3-.65"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button
+          class="button button--primary"
+          type="submit"
+          data-save-btn
+        >
+          Simpan Perubahan
+        </button>
+      </form>
+
+      {{ if ne .UserRole "admin" }}
+      <div
+        style="
+          margin-top: 32px;
+          padding-top: 24px;
+          border-top: 1px solid var(--line);
+        "
+      >
+        <h2 style="font-size: 16px; font-weight: 700; color: var(--danger)">
+          Zona Berbahaya
+        </h2>
+
+        <p class="body-copy" style="font-size: 14px; margin: 8px 0 16px">
+          Menghapus akun akan mengakhiri sesi Anda secara permanen.
+        </p>
+
+        <button
+          class="button button--secondary"
+          type="button"
+          data-delete-account
+          style="color: var(--danger); border-color: #fecdca"
+        >
+          Hapus Akun Saya
+        </button>
+      </div>
+      {{ end }}
+    </div>
+  </div>
+</main>
+
+<div data-footer></div>
