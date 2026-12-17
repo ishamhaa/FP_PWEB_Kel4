@@ -58,7 +58,7 @@ func main() {
 			"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
 			"font-src 'self' https://fonts.gstatic.com; " +
 			"img-src 'self' https: data:; " +
-			"connect-src 'self' https://app.sandbox.midtrans.com https://cdn.jsdelivr.net; " +
+			"connect-src 'self' https://app.sandbox.midtrans.com https://cdn.jsdelivr.net https://open.er-api.com; " +
 			"frame-src https://app.sandbox.midtrans.com; " +
 			"form-action 'self' https://app.sandbox.midtrans.com; " +
 			"base-uri 'self'",
