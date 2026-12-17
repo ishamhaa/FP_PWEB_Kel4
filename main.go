@@ -63,6 +63,18 @@ func main() {
 			"base-uri 'self'",
 	}))
 
+	// turn off to test on bruno/postman
+	// app.Use(csrf.New(csrf.Config{
+	// 	KeyLookup:         "header:X-CSRF-Token",
+	// 	CookieName:        "csrf_token",
+	// 	CookieSameSite:    "Lax",
+	// 	CookieSecure:      !cfg.App.Debug,
+	// 	CookieHTTPOnly:    true, // csrf read from <meta>
+	// 	CookieSessionOnly: true,
+	// 	Expiration:        12 * time.Hour,
+	// 	ContextKey:        configs.CtxCsrfKey, // token available at ctx.Locals("csrf")
+	// }))
+
 	// Static assets
 	app.Static("/static", "./frontend/static")
 	app.Static("/images", "./frontend/public/images")
