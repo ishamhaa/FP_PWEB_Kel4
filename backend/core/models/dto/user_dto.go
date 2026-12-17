@@ -13,7 +13,7 @@ type RegisterUserNewPayload struct {
 // by admin => choose role
 type RegisterUserPayload struct {
 	RegisterUserNewPayload
-	Role string `json:"role" validate:"required"`
+	Role string `json:"role" validate:"required,oneof=user cashier admin"`
 }
 
 // update user profile
