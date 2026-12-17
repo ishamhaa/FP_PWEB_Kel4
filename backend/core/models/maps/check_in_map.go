@@ -1,3 +1,4 @@
+
 package maps
 
 import (
@@ -7,29 +8,23 @@ import (
 
 func CheckInEntityToDto(e *entities.CheckIn) *dto.CheckInResponse {
 	return &dto.CheckInResponse{
-		ID:                  e.ID,
-		CreatedAt:           e.CreatedAt,
-		UpdatedAt:           e.UpdatedAt,
-		DeletedAt:           &e.DeletedAt.Time,
-		Name:                e.Name,
-		Note:                e.Note,
-		ReservationDuration: e.ReservationDuration,
-		UserID:              e.UserID,
-		RoomID:              e.RoomID,
-		User: dto.UserServiceResponse{
-			ID:       e.UserID,
-			Username: e.User.Username,
+		BaseEntityDto: dto.BaseEntityDto{
+			ID:        e.ID,
+			CreatedAt: e.CreatedAt,
+			UpdatedAt: e.UpdatedAt,
+			DeletedAt: &e.DeletedAt.Time,
 		},
-		Room: dto.RoomResponse{
-			ID:         e.Room.ID,
-			RoomNumber: e.Room.RoomNumber,
+		CheckInPayload: dto.CheckInPayload{
+			Name:                e.Name,
+			Note:                e.Note,
+			ReservationDuration: e.ReservationDuration,
+			UserID:              e.UserID,
+			RoomID:              e.RoomID,
+			PaymentID:           e.PaymentID,
 		},
-		Payment: dto.PaymentResponse{
-			MidtransToken:       e.Payment.MidtransToken,
-			GrossAmount:         e.Payment.GrossAmount,
-			Status:              e.Payment.Status,
-			MidtransRedirectURL: e.Payment.MidtransRedirectURL,
-		},
+		User:    *UserEntityToDto(&e.User),
+		Room:    *RoomEntityToDto(&e.Room),
+		Payment: *PaymentEntityToDto(&e.Payment),
 	}
 }
 
