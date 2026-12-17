@@ -1,4 +1,5 @@
-<!-- Route: GET /admin  →  c.Render("pages/admin/index", …, "layouts/main")  (AdminOnly) -->
+
+<!-- Route: GET /admin -->
 <script defer src="/static/js/pages/admin/admin.js"></script>
 <link rel="stylesheet" href="/static/css/pages/admin/admin.css" />
 
@@ -29,12 +30,13 @@
         <dt>Peran</dt>
         <dd>Administrator</dd>
       </div>
-            <div id="cuaca-hotel">
+      <div id="cuaca-hotel">
         <dt>Cuaca saat ini</dt>
         <dd>Memuat...</dd>
       </div>
     </dl>
 
+    <!-- ==================== KATEGORI KAMAR ==================== -->
     <section class="admin__panel" id="kategori-panel">
       <div>
         <p class="eyebrow">Kelola data</p>
@@ -43,16 +45,43 @@
 
       <form id="form-kategori" class="kategori-form" novalidate>
         <div class="field">
-          <label class="field__label" for="kategori-name">Nama kategori</label>
-          <input class="input" id="kategori-name" name="name" type="text" required maxlength="200" />
+          <label class="field__label" for="kategori-name">
+            Nama kategori
+          </label>
+          <input
+            class="input"
+            id="kategori-name"
+            name="name"
+            type="text"
+            required
+            maxlength="200"
+          />
         </div>
+
         <div class="field">
-          <label class="field__label" for="kategori-description">Deskripsi</label>
-          <input class="input" id="kategori-description" name="description" type="text" required />
+          <label class="field__label" for="kategori-description">
+            Deskripsi
+          </label>
+          <input
+            class="input"
+            id="kategori-description"
+            name="description"
+            type="text"
+            required
+          />
         </div>
-        <button class="button button--primary" type="submit">Tambah Kategori</button>
+
+        <button class="button button--primary" type="submit">
+          Tambah Kategori
+        </button>
       </form>
-      <p id="kategori-form-error" class="field__error" role="alert" hidden></p>
+
+      <p
+        id="kategori-form-error"
+        class="field__error"
+        role="alert"
+        hidden
+      ></p>
 
       <table class="kategori-table">
         <thead>
@@ -62,12 +91,16 @@
             <th>Aksi</th>
           </tr>
         </thead>
+
         <tbody id="kategori-tbody">
-          <tr><td colspan="3">Memuat...</td></tr>
+          <tr>
+            <td colspan="3">Memuat...</td>
+          </tr>
         </tbody>
       </table>
     </section>
 
+    <!-- ==================== KELOLA KAMAR ==================== -->
     <section class="admin__panel" id="room-panel">
       <div>
         <p class="eyebrow">Kelola data</p>
@@ -76,38 +109,100 @@
 
       <form id="form-room" class="kategori-form" novalidate>
         <div class="field">
-          <label class="field__label" for="room-number">Nomor kamar</label>
-          <input class="input" id="room-number" name="room_number" type="number" min="1" required />
+          <label class="field__label" for="room-number">
+            Nomor kamar
+          </label>
+          <input
+            class="input"
+            id="room-number"
+            name="room_number"
+            type="number"
+            min="1"
+            required
+          />
         </div>
+
         <div class="field">
-          <label class="field__label" for="room-category">Kategori</label>
-          <select class="input" id="room-category" name="category_id" required>
+          <label class="field__label" for="room-category">
+            Kategori
+          </label>
+          <select
+            class="input"
+            id="room-category"
+            name="category_id"
+            required
+          >
             <option value="">Pilih kategori</option>
           </select>
         </div>
+
         <div class="field">
-          <label class="field__label" for="room-status">Status</label>
-          <select class="input" id="room-status" name="room_status" required>
+          <label class="field__label" for="room-status">
+            Status
+          </label>
+          <select
+            class="input"
+            id="room-status"
+            name="room_status"
+            required
+          >
             <option value="available">available</option>
             <option value="occupied">occupied</option>
             <option value="maintenance">maintenance</option>
           </select>
         </div>
+
         <div class="field">
-          <label class="field__label" for="room-price">Harga per malam</label>
-          <input class="input" id="room-price" name="price_per_day" type="number" min="0" required />
+          <label class="field__label" for="room-price">
+            Harga per malam
+          </label>
+          <input
+            class="input"
+            id="room-price"
+            name="price_per_day"
+            type="number"
+            min="0"
+            required
+          />
         </div>
+
         <div class="field">
-          <label class="field__label" for="room-description">Deskripsi</label>
-          <input class="input" id="room-description" name="description" type="text" required />
+          <label class="field__label" for="room-description">
+            Deskripsi
+          </label>
+          <input
+            class="input"
+            id="room-description"
+            name="description"
+            type="text"
+            required
+          />
         </div>
+
         <div class="field">
-          <label class="field__label" for="room-thumbnail">URL foto (opsional)</label>
-          <input class="input" id="room-thumbnail" name="thumbnail_url" type="url" placeholder="https://..." />
+          <label class="field__label" for="room-thumbnail">
+            URL foto (opsional)
+          </label>
+          <input
+            class="input"
+            id="room-thumbnail"
+            name="thumbnail_url"
+            type="url"
+            placeholder="https://..."
+          />
         </div>
-        <button class="button button--primary" type="submit">Tambah Kamar</button>
+
+        <button class="button button--primary" type="submit">
+          Tambah Kamar
+        </button>
       </form>
-      <p id="room-form-error" class="field__error" role="alert" hidden></p>
+
+      <p
+        id="room-form-error"
+        class="field__error"
+        role="alert"
+        hidden
+      ></p>
 
       <table class="kategori-table">
         <thead>
@@ -119,19 +214,54 @@
             <th>Aksi</th>
           </tr>
         </thead>
+
         <tbody id="room-tbody">
-          <tr><td colspan="5">Memuat...</td></tr>
+          <tr>
+            <td colspan="5">Memuat...</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ==================== KELOLA PENGGUNA ==================== -->
+    <section class="admin__panel" id="user-panel">
+      <div>
+        <p class="eyebrow">Kelola data</p>
+        <h2 class="heading heading--sm">Pengguna</h2>
+        <p class="lead">
+          Kelola akun tamu, kasir, dan administrator.
+        </p>
+      </div>
+
+      <div style="margin-bottom: 20px">
+        <a class="button button--primary" href="/admin/user/new">
+          Tambah Pengguna
+        </a>
+      </div>
+
+      <table class="kategori-table">
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Nomor Telepon</th>
+            <th>Peran</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+
+        <tbody id="user-tbody">
+          <tr>
+            <td colspan="5">Memuat...</td>
+          </tr>
         </tbody>
       </table>
     </section>
 
     <div class="admin__note">
-      <p>
-        <strong>Panel manajemen data sedang disiapkan.</strong> Pengelolaan
-        kamar, kategori, pengguna, check-in, check-out, dan pembayaran akan
-        tersedia di halaman ini.
-      </p>
-      <a class="button button--secondary" href="/">Kembali ke beranda</a>
+      <a class="button button--secondary" href="/">
+        Kembali ke beranda
+      </a>
     </div>
   </div>
 </main>
