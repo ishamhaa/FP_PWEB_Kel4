@@ -1,0 +1,106 @@
+<link rel="stylesheet" href="/static/css/pages/admin/admin.css" />
+<script defer src="/static/js/pages/admin/room-form.js"></script>
+
+<div data-navbar></div>
+
+<main
+  id="konten"
+  class="admin section"
+  data-mode="{{ .FormMode }}"
+  data-entity-id="{{ .EntityID }}"
+>
+  <div class="shell" style="max-width: 720px">
+    <a
+      class="button button--secondary"
+      href="/admin#rooms"
+      style="margin-bottom: 24px"
+      >← Kembali ke Daftar Kamar</a
+    >
+    <div class="admin__card">
+      <h1 class="heading" style="margin-bottom: 24px">
+        {{ if eq .FormMode "edit" }}Edit Kamar{{ else }}Tambah Kamar Baru{{ end
+        }}
+      </h1>
+
+      <div
+        class="alert alert--error"
+        data-form-alert
+        role="alert"
+        hidden
+        style="margin-bottom: 20px"
+      >
+        <p data-form-alert-text></p>
+      </div>
+
+      <form class="admin-form" data-room-form novalidate>
+        <div class="field">
+          <label class="field__label" for="room-number">Nomor Kamar</label>
+          <input
+            class="input"
+            id="room-number"
+            name="room_number"
+            type="number"
+            required
+          />
+        </div>
+        <div class="field">
+          <label class="field__label" for="room-category">Kategori Kamar</label>
+          <select
+            class="input"
+            id="room-category"
+            name="category_id"
+            required
+          ></select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="room-status">Status Kamar</label>
+          <select class="input" id="room-status" name="room_status" required>
+            <option value="available">Tersedia (available)</option>
+            <option value="occupied">Terisi (occupied)</option>
+            <option value="maintenance">Perawatan (maintenance)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="room-price"
+            >Harga per Malam (IDR)</label
+          >
+          <input
+            class="input"
+            id="room-price"
+            name="price_per_day"
+            type="number"
+            min="1"
+            required
+          />
+        </div>
+        <div class="field">
+          <label class="field__label" for="room-thumb"
+            >URL Foto Thumbnail (Opsional)</label
+          >
+          <input
+            class="input"
+            id="room-thumb"
+            name="thumbnail_url"
+            type="url"
+            placeholder="https://..."
+          />
+        </div>
+        <div class="field">
+          <label class="field__label" for="room-desc">Deskripsi</label>
+          <textarea
+            class="input"
+            id="room-desc"
+            name="description"
+            rows="4"
+            required
+          ></textarea>
+        </div>
+        <button class="button button--primary" type="submit" data-submit-btn>
+          Simpan Kamar
+        </button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<div data-footer></div>

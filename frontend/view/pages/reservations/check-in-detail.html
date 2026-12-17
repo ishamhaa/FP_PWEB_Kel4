@@ -1,0 +1,100 @@
+<link rel="stylesheet" href="/static/css/pages/rooms/rooms.css" />
+<link rel="stylesheet" href="/static/css/pages/reservations/reservations.css" />
+{{ if .MidtransSnapURL }}
+<script
+  src="{{ .MidtransSnapURL }}"
+  data-client-key="{{ .MidtransClientKey }}"
+></script>
+{{ end }}
+<script defer src="/static/js/pages/reservations/check-in-detail.js"></script>
+
+<div data-navbar></div>
+
+<main id="konten" class="section" data-checkin-id="{{ .CheckInID }}">
+  <div class="shell">
+    <a class="breadcrumb" href="/my-reservation">← Kembali ke Reservasi Saya</a>
+
+    <div class="alert alert--error" data-ci-alert role="alert" hidden>
+      <p data-ci-alert-text></p>
+    </div>
+
+    <div class="detail-grid" data-ci-container hidden>
+      <div class="detail-media">
+        <img data-ci-img src="/images/lobby-900.jpg" alt="Foto kamar" />
+      </div>
+
+      <div class="detail-card">
+        <span class="badge" data-ci-payment-badge></span>
+        <p class="eyebrow" style="margin-top: 16px" data-ci-category></p>
+        <h1 class="heading" data-ci-title></h1>
+        <p class="body-copy" style="margin-top: 12px" data-ci-desc></p>
+
+        <dl class="detail-meta" style="margin-top: 24px">
+          <div>
+            <dt>Nama Tamu</dt>
+            <dd data-ci-guest></dd>
+          </div>
+          <div>
+            <dt>Durasi Menginap</dt>
+            <dd data-ci-duration></dd>
+          </div>
+          <div>
+            <dt>Tanggal Check-In</dt>
+            <dd data-ci-date></dd>
+          </div>
+          <div>
+            <dt>Total Pembayaran</dt>
+            <dd data-ci-total></dd>
+          </div>
+          <div>
+            <dt>Catatan</dt>
+            <dd data-ci-note></dd>
+          </div>
+        </dl>
+
+        <div data-pay-action hidden style="display: grid; gap: 12px">
+          <button
+            class="button button--primary button--block"
+            type="button"
+            data-pay-now
+          >
+            Selesaikan Pembayaran
+          </button>
+          <a
+            class="button button--secondary button--block"
+            data-pay-link
+            target="_blank"
+            rel="noopener"
+          >
+            Buka Link Midtrans
+          </a>
+        </div>
+
+        <form class="checkout-panel" data-checkout-form hidden>
+          <div class="field">
+            <label class="field__label" for="checkout-note"
+              >Catatan Check-Out (Opsional)</label
+            >
+            <textarea
+              class="input"
+              id="checkout-note"
+              name="note"
+              rows="2"
+              placeholder="Misalnya: kunci sudah diserahkan di resepsionis."
+            ></textarea>
+          </div>
+          <button
+            class="button button--primary button--block"
+            type="submit"
+            data-checkout-btn
+          >
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Check Out Sekarang</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div data-footer></div>

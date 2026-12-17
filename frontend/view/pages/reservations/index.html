@@ -1,0 +1,72 @@
+<link rel="stylesheet" href="/static/css/pages/rooms/rooms.css" />
+<link rel="stylesheet" href="/static/css/pages/reservations/reservations.css" />
+<script defer src="/static/js/pages/reservations/reservations.js"></script>
+
+<div data-navbar></div>
+
+<main id="konten">
+  <section class="res-hero" aria-labelledby="res-hero-title">
+    <img class="res-hero__photo" src="/images/lobby-1920.jpg" alt="" />
+    <div class="res-hero__scrim" aria-hidden="true"></div>
+    <div class="res-hero__content shell">
+      <p class="eyebrow eyebrow--light">Riwayat &amp; Status</p>
+      <h1 class="heading" id="res-hero-title">Reservasi Saya</h1>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell">
+      <div class="res-tabs" role="tablist" aria-label="Filter reservasi">
+        <button
+          class="res-tab"
+          type="button"
+          role="tab"
+          data-tab="success"
+          aria-selected="true"
+        >
+          Sedang Direservasi
+        </button>
+        <button
+          class="res-tab"
+          type="button"
+          role="tab"
+          data-tab="pending"
+          aria-selected="false"
+        >
+          Menunggu Pembayaran
+        </button>
+        <button
+          class="res-tab"
+          type="button"
+          role="tab"
+          data-tab="checkout"
+          aria-selected="false"
+        >
+          Riwayat Check-Out
+        </button>
+      </div>
+
+      <div class="res-grid" data-res-grid aria-live="polite"></div>
+
+      <div class="rooms__state" data-res-state hidden>
+        <p class="rooms__state-title" data-res-state-title></p>
+        <p class="rooms__state-text" data-res-state-text></p>
+        <a class="button button--primary" href="/rooms">Cari Kamar</a>
+      </div>
+
+      <div class="pagination" data-pagination hidden>
+        <p class="pagination__info" data-pagination-info></p>
+        <div class="pagination__controls">
+          <button class="button button--secondary" type="button" data-prev-page>
+            Sebelumnya
+          </button>
+          <button class="button button--secondary" type="button" data-next-page>
+            Berikutnya
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div data-footer></div>

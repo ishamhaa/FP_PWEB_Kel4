@@ -12,6 +12,7 @@ import (
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/database"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/pkg/integrations"
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/helmet"
 	"github.com/gofiber/fiber/v2/middleware/limiter"
 	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/gofiber/fiber/v2/middleware/recover"
@@ -48,6 +49,20 @@ func main() {
 		},
 	}))
 
+	app.Use(helmet.New(helmet.Config{
+		CrossOriginEmbedderPolicy: "unsafe-none",
+		ContentSecurityPolicy: "" +
+			"default-src 'self'; " +
+			"script-src 'self' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://app.sandbox.midtrans.com; " +
+			"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+			"font-src 'self' https://fonts.gstatic.com; " +
+			"img-src 'self' https: data:; " +
+			"connect-src 'self' https://app.sandbox.midtrans.com https://cdn.jsdelivr.net; " +
+			"frame-src https://app.sandbox.midtrans.com; " +
+			"form-action 'self' https://app.sandbox.midtrans.com; " +
+			"base-uri 'self'",
+	}))
+
 	// Static assets
 	app.Static("/static", "./frontend/static")
 	app.Static("/images", "./frontend/public/images")
@@ -60,18 +75,15 @@ func main() {
 	us := services.NewUserService(ur, cfg)
 	uh := handlers.NewUserHandler(us, !cfg.App.Debug, "user")
 
-	// rooms
-	rr := repositories.NewRoomRepo(db)
-	rs := services.NewRoomService(rr)
-	rh := handlers.NewRoomHandler(rs, "rooms")
-
 	// categories
 	cr := repositories.NewCategoryRepo(db)
 	cs := services.NewCategoryService(cr)
 	ch := handlers.NewCategoryHandler(cs, "categories")
 
-	// weather
-	wh := handlers.NewWeatherHandler()
+	// rooms
+	rr := repositories.NewRoomRepo(db)
+	rs := services.NewRoomService(rr, cr)
+	rh := handlers.NewRoomHandler(rs, "rooms")
 
 	// payments
 	pr := repositories.NewPaymentRepo(db)
@@ -82,14 +94,14 @@ func main() {
 
 	// check-in
 	cir := repositories.NewCheckInRepo(db)
-	cis := services.NewCheckInService(cir)
+	cis := services.NewCheckInService(cir, rr, pr)
 	cih := handlers.NewCheckInHandler(cis, "check-in")
 
 	// check-out
 	cor := repositories.NewCheckOutRepo(db)
 	cos := services.NewCheckOutService(cor)
 	coh := handlers.NewCheckOutHandler(cos, "check-out")
-
+	wh := handlers.NewWeatherHandler()
 	routes.RegisterViewRoutes(app, cfg, us, uh)
 	routes.RegisterAPIRoutes(app, uh, rh, ch, ph, cih, coh, wh, us, cfg)
 
