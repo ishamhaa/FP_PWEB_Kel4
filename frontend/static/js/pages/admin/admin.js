@@ -1,4 +1,3 @@
-
 (() => {
   const sidebarLinks = document.querySelectorAll("[data-hash-link]");
   const titleEl = document.querySelector("[data-section-title]");
