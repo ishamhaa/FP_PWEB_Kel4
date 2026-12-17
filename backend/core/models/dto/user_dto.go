@@ -1,3 +1,4 @@
+
 package dto
 
 // new user => user role only
@@ -12,7 +13,15 @@ type RegisterUserNewPayload struct {
 // by admin => choose role
 type RegisterUserPayload struct {
 	RegisterUserNewPayload
-	Role string `json:"role" validate:"required"`
+	Role string `json:"role" validate:"required,oneof=user cashier admin"`
+}
+
+// update user profile
+type UpdateUserPayload struct {
+	Username string  `json:"username" validate:"required,min=3,max=32"`
+	Email    string  `json:"email" validate:"required,email"`
+	NoTelp   string  `json:"no_telp" validate:"required,min=8,max=20"`
+	Password *string `json:"password,omitempty" validate:"omitempty,min=8"`
 }
 
 // do not expose password

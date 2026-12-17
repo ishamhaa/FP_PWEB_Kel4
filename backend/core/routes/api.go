@@ -1,3 +1,4 @@
+
 package routes
 
 import (
@@ -31,6 +32,12 @@ func RegisterAPIRoutes(
 		v1.Post("/auth/logout", middlewares.ApiRequireLogin(us, cfg), uh.Logout)
 		v1.Post("/auth/me", middlewares.ApiRequireLogin(us, cfg), uh.Me)
 		v1.Post("/auth/refresh", uh.Refresh)
+
+		// users
+		v1.Get("/users", middlewares.ApiRequireAdmin(us, cfg), uh.GetAllUsers)
+		v1.Get("/users/:id", middlewares.ApiRequireLogin(us, cfg), uh.GetUserByID)
+		v1.Put("/users/:id", middlewares.ApiRequireLogin(us, cfg), uh.UpdateUser)
+		v1.Delete("/users/:id", middlewares.ApiRequireLogin(us, cfg), uh.DeleteUser)
 
 		// rooms
 		v1.Get("/rooms", rh.GetAllRoom)
