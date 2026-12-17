@@ -1,4 +1,3 @@
-
 <link rel="stylesheet" href="/static/css/pages/reservations/reservations.css" />
 
 <script defer src="/static/js/pages/reservations/check-in-detail.js"></script>
@@ -51,6 +50,16 @@
           </div>
 
           <div>
+            <dt>Estimasi dalam USD</dt>
+            <dd data-ci-usd>Memuat kurs...</dd>
+          </div>
+
+          <div>
+            <dt>Kurs</dt>
+            <dd data-ci-rate-info>Menunggu data kurs...</dd>
+          </div>
+
+          <div>
             <dt>Catatan</dt>
             <dd data-ci-note></dd>
           </div>
@@ -86,6 +95,7 @@
               id="checkout-note"
               name="note"
               rows="2"
+              maxlength="500"
               placeholder="Misalnya: kunci sudah diserahkan di resepsionis."
             ></textarea>
           </div>

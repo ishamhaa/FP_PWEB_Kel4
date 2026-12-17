@@ -1,4 +1,3 @@
-
 (() => {
   "use strict";
 
@@ -15,6 +14,9 @@
 
   const checkoutForm = document.querySelector("[data-checkout-form]");
   const checkoutBtn = document.querySelector("[data-checkout-btn]");
+
+  const usdElement = document.querySelector("[data-ci-usd]");
+  const rateInfoElement = document.querySelector("[data-ci-rate-info]");
 
   let checkInData = null;
 
@@ -43,6 +45,60 @@
       currency: "IDR",
       maximumFractionDigits: 0,
     }).format(Number(amount || 0));
+  }
+
+  // Format mata uang USD.
+  function formatUSD(amount) {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(Number(amount || 0));
+  }
+
+  // Mengambil kurs USD ke IDR dari API eksternal.
+  async function loadExchangeRate(amount) {
+    if (!usdElement || !rateInfoElement) return;
+
+    usdElement.textContent = "Memuat kurs...";
+    rateInfoElement.textContent = "Menghubungi API kurs...";
+
+    try {
+      const response = await fetch(
+        "https://open.er-api.com/v6/latest/USD",
+      );
+
+      if (!response.ok) {
+        throw new Error("Gagal mengambil data kurs.");
+      }
+
+      const result = await response.json();
+
+      const idrRate = Number(result.rates?.IDR);
+
+      if (
+        result.result !== "success" ||
+        !Number.isFinite(idrRate) ||
+        idrRate <= 0
+      ) {
+        throw new Error("Data kurs IDR tidak tersedia.");
+      }
+
+      const totalIDR = Number(amount || 0);
+      const totalUSD = totalIDR / idrRate;
+
+      usdElement.textContent = formatUSD(totalUSD);
+
+      rateInfoElement.textContent =
+        `1 USD = ${formatIDR(idrRate)}`;
+    } catch (error) {
+      console.error("[Exchange Rate]", error);
+
+      usdElement.textContent = "Kurs tidak tersedia";
+      rateInfoElement.textContent =
+        "Gagal mengambil kurs. Coba muat ulang halaman.";
+    }
   }
 
   // Normalisasi status pembayaran.
@@ -89,9 +145,17 @@
   }
 
   function showError(message) {
-    alertBox.hidden = false;
-    alertText.textContent = message;
-    container.hidden = true;
+    if (alertBox) {
+      alertBox.hidden = false;
+    }
+
+    if (alertText) {
+      alertText.textContent = message;
+    }
+
+    if (container) {
+      container.hidden = true;
+    }
   }
 
   async function init() {
@@ -119,73 +183,131 @@
       // Foto kamar.
       const img = container.querySelector("[data-ci-img]");
 
-      img.src = room.thumbnail_url || "/images/lobby-900.jpg";
+      if (img) {
+        img.src = room.thumbnail_url || "/images/lobby-900.jpg";
 
-      img.onerror = () => {
-        img.onerror = null;
-        img.src = "/images/lobby-900.jpg";
-      };
+        img.onerror = () => {
+          img.onerror = null;
+          img.src = "/images/lobby-900.jpg";
+        };
+      }
 
       // Status pembayaran.
       const badge = container.querySelector(
         "[data-ci-payment-badge]",
       );
 
-      badge.textContent = paymentStatus.label;
-      badge.className = `badge ${paymentStatus.cls}`;
+      if (badge) {
+        badge.textContent = paymentStatus.label;
+        badge.className = `badge ${paymentStatus.cls}`;
+      }
 
       // Informasi kamar.
-      container.querySelector("[data-ci-category]").textContent =
-        room.category?.name || "Reservasi Kamar";
+      const categoryElement = container.querySelector(
+        "[data-ci-category]",
+      );
 
-      container.querySelector("[data-ci-title]").textContent =
-        `Kamar ${room.room_number ?? "-"}`;
+      if (categoryElement) {
+        categoryElement.textContent =
+          room.category?.name || "Reservasi Kamar";
+      }
 
-      container.querySelector("[data-ci-desc]").textContent =
-        room.description || "Tidak ada deskripsi kamar.";
+      const titleElement = container.querySelector(
+        "[data-ci-title]",
+      );
+
+      if (titleElement) {
+        titleElement.textContent =
+          `Kamar ${room.room_number ?? "-"}`;
+      }
+
+      const descElement = container.querySelector(
+        "[data-ci-desc]",
+      );
+
+      if (descElement) {
+        descElement.textContent =
+          room.description || "Tidak ada deskripsi kamar.";
+      }
 
       // Informasi tamu.
-      container.querySelector("[data-ci-guest]").textContent =
-        checkInData.name || "-";
+      const guestElement = container.querySelector(
+        "[data-ci-guest]",
+      );
+
+      if (guestElement) {
+        guestElement.textContent = checkInData.name || "-";
+      }
 
       // Durasi menginap.
-      container.querySelector("[data-ci-duration]").textContent =
-        `${checkInData.reservation_duration || 0} malam`;
+      const durationElement = container.querySelector(
+        "[data-ci-duration]",
+      );
+
+      if (durationElement) {
+        durationElement.textContent =
+          `${checkInData.reservation_duration || 0} malam`;
+      }
 
       // Tanggal Check-In.
-      container.querySelector("[data-ci-date]").textContent =
-        formatDateID(checkInData.created_at);
+      const dateElement = container.querySelector(
+        "[data-ci-date]",
+      );
+
+      if (dateElement) {
+        dateElement.textContent =
+          formatDateID(checkInData.created_at);
+      }
 
       // Total pembayaran.
-      container.querySelector("[data-ci-total]").textContent =
-        formatIDR(payment.gross_amount);
+      const totalAmount = Number(payment.gross_amount || 0);
+
+      const totalElement = container.querySelector(
+        "[data-ci-total]",
+      );
+
+      if (totalElement) {
+        totalElement.textContent = formatIDR(totalAmount);
+      }
+
+      // Estimasi konversi USD.
+      loadExchangeRate(totalAmount);
 
       // Catatan reservasi.
-      container.querySelector("[data-ci-note]").textContent =
-        checkInData.note || "—";
+      const noteElement = container.querySelector(
+        "[data-ci-note]",
+      );
+
+      if (noteElement) {
+        noteElement.textContent = checkInData.note || "—";
+      }
 
       // Tampilkan aksi pembayaran jika masih pending.
       if (String(payment.status || "").toLowerCase() === "pending") {
-        payAction.hidden = false;
+        if (payAction) {
+          payAction.hidden = false;
+        }
 
-        if (payment.redirect_url) {
+        if (payment.redirect_url && payLink) {
           payLink.href = payment.redirect_url;
           payLink.hidden = false;
-        } else {
+        } else if (payLink) {
           payLink.hidden = true;
         }
-      } else {
+      } else if (payAction) {
         payAction.hidden = true;
       }
 
       // Tampilkan Check-Out hanya jika pembayaran lunas
       // dan status kamar sedang occupied.
-      const roomStatus = String(room.room_status || "").toLowerCase();
+      const roomStatus = String(
+        room.room_status || "",
+      ).toLowerCase();
 
-      if (paymentStatus.isPaid && roomStatus === "occupied") {
-        checkoutForm.hidden = false;
-      } else {
-        checkoutForm.hidden = true;
+      if (checkoutForm) {
+        checkoutForm.hidden = !(
+          paymentStatus.isPaid && roomStatus === "occupied"
+        );
       }
 
       container.hidden = false;
