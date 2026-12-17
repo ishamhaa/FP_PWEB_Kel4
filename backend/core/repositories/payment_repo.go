@@ -26,18 +26,17 @@ func (r *PaymentRepo) Create(data *entities.Payment) error {
 func (r *PaymentRepo) FindAll(limit, page int) ([]entities.Payment, int64, error) {
 	payments := []entities.Payment{}
 	var total int64
-	err := r.db.Model(&entities.Payment{}).Count(&total).Error
-	if err != nil {
+	if err := r.db.Model(&entities.Payment{}).Count(&total).Error; err != nil {
 		return nil, 0, err
 	}
 
-	err = r.db.Order("id DESC").Limit(limit).Offset(utils.GetOffset(limit, page)).Find(&payments).Error
+	err := r.db.
+		Order("created_at DESC").
+		Limit(limit).
+		Offset(utils.GetOffset(limit, page)).
+		Find(&payments).Error
 	if err != nil {
 		return nil, 0, err
-	}
-
-	if len(payments) == 0 {
-		return nil, 0, models.ErrNotFound
 	}
 
 	return payments, total, nil
@@ -74,8 +73,35 @@ func (r *PaymentRepo) Replace(id uuid.UUID, p *entities.Payment) (*entities.Paym
 	return p, nil
 }
 
+func (r *PaymentRepo) MarkRoomOccupiedByPaymentID(paymentID uuid.UUID) error {
+	var checkIn entities.CheckIn
+	err := r.db.Where("payment_id = ?", paymentID).Order("created_at DESC").First(&checkIn).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil
+		}
+		return err
+	}
+	return r.db.Model(&entities.Room{}).
+		Where("id = ?", checkIn.RoomID).
+		Update("room_status", "occupied").Error
+}
+
+func (r *PaymentRepo) CountCheckIns(id uuid.UUID) (int64, error) {
+	var total int64
+	err := r.db.Model(&entities.CheckIn{}).Where("payment_id = ?", id).Count(&total).Error
+	return total, err
+}
+
 func (r *PaymentRepo) Delete(id uuid.UUID) (*entities.Payment, error) {
 	var payment entities.Payment
+	if err := r.db.First(&payment, "id = ?", id).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, models.ErrNotFound
+		}
+		return nil, err
+	}
+
 	resp := r.db.Clauses(clause.Returning{}).Delete(&payment, id)
 	if resp.Error != nil {
 		return nil, resp.Error

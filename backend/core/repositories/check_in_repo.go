@@ -1,4 +1,3 @@
-
 package repositories
 
 import (
@@ -25,48 +24,30 @@ func (r *CheckInRepo) Create(c *entities.CheckIn) error {
 
 func (r *CheckInRepo) ExistsByPaymentID(paymentID uuid.UUID) (bool, error) {
 	var total int64
-
-	err := r.db.Model(&entities.CheckIn{}).
-		Where("payment_id = ?", paymentID).
-		Count(&total).Error
-
+	err := r.db.Model(&entities.CheckIn{}).Where("payment_id = ?", paymentID).Count(&total).Error
 	return total > 0, err
 }
 
-func (r *CheckInRepo) applyFilters(
-	query *gorm.DB,
-	paymentStatus *string,
-	category string,
-) *gorm.DB {
+func (r *CheckInRepo) applyFilters(query *gorm.DB, paymentStatus *string, category string) *gorm.DB {
 	if paymentStatus != nil && *paymentStatus != "" {
 		query = query.
 			Joins("JOIN payments ON payments.id = check_ins.payment_id AND payments.deleted_at IS NULL").
 			Where("payments.status = ?", *paymentStatus)
 	}
-
 	if category != "" {
 		query = query.
 			Joins("JOIN rooms ON rooms.id = check_ins.room_id AND rooms.deleted_at IS NULL").
 			Joins("JOIN categories ON categories.id = rooms.category_id AND categories.deleted_at IS NULL").
 			Where("categories.name ILIKE ?", category+"%")
 	}
-
 	return query
 }
 
-func (r *CheckInRepo) FindAll(
-	limit, page int,
-	paymentStatus *string,
-	category string,
-) ([]entities.CheckIn, int64, error) {
+func (r *CheckInRepo) FindAll(limit, page int, paymentStatus *string, category string) ([]entities.CheckIn, int64, error) {
 	checkins := []entities.CheckIn{}
 	var total int64
 
-	query := r.applyFilters(
-		r.db.Model(&entities.CheckIn{}),
-		paymentStatus,
-		category,
-	)
+	query := r.applyFilters(r.db.Model(&entities.CheckIn{}), paymentStatus, category)
 
 	if err := query.Session(&gorm.Session{}).Count(&total).Error; err != nil {
 		return nil, 0, err
@@ -82,7 +63,6 @@ func (r *CheckInRepo) FindAll(
 		Preload("Payment").
 		Preload("User").
 		Find(&checkins).Error
-
 	if err != nil {
 		return nil, 0, err
 	}
@@ -92,7 +72,6 @@ func (r *CheckInRepo) FindAll(
 
 func (r *CheckInRepo) FindByID(id uuid.UUID) (*entities.CheckIn, error) {
 	var checkin entities.CheckIn
-
 	err := r.db.
 		Where("id = ?", id).
 		Preload("Room").
@@ -100,7 +79,6 @@ func (r *CheckInRepo) FindByID(id uuid.UUID) (*entities.CheckIn, error) {
 		Preload("Payment").
 		Preload("User").
 		First(&checkin).Error
-
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, models.ErrNotFound
@@ -112,18 +90,11 @@ func (r *CheckInRepo) FindByID(id uuid.UUID) (*entities.CheckIn, error) {
 	return &checkin, nil
 }
 
-func (r *CheckInRepo) FindByUserID(
-	userID uuid.UUID,
-	limit, page int,
-	paymentStatus *string,
-	category string,
-) ([]entities.CheckIn, int64, error) {
+func (r *CheckInRepo) FindByUserID(userId uuid.UUID, limit, page int, paymentStatus *string, category string) ([]entities.CheckIn, int64, error) {
 	checkins := []entities.CheckIn{}
 	var total int64
 
-	query := r.db.Model(&entities.CheckIn{}).
-		Where("check_ins.user_id = ?", userID)
-
+	query := r.db.Model(&entities.CheckIn{}).Where("check_ins.user_id = ?", userId)
 	query = r.applyFilters(query, paymentStatus, category)
 
 	if err := query.Session(&gorm.Session{}).Count(&total).Error; err != nil {
@@ -140,7 +111,6 @@ func (r *CheckInRepo) FindByUserID(
 		Preload("Payment").
 		Preload("User").
 		Find(&checkins).Error
-
 	if err != nil {
 		return nil, 0, err
 	}
@@ -150,23 +120,19 @@ func (r *CheckInRepo) FindByUserID(
 
 func (r *CheckInRepo) Delete(id uuid.UUID) (*entities.CheckIn, error) {
 	var checkin entities.CheckIn
-
 	if err := r.db.
 		Preload("Room").
 		Preload("Room.Category").
 		Preload("Payment").
 		Preload("User").
 		First(&checkin, "id = ?", id).Error; err != nil {
-
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, models.ErrNotFound
 		}
-
 		return nil, err
 	}
 
 	resp := r.db.Delete(&checkin)
-
 	if resp.Error != nil {
 		return nil, resp.Error
 	}

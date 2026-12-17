@@ -1,4 +1,3 @@
-
 package handlers
 
 import (
@@ -25,7 +24,6 @@ func NewCheckInHandler(svc *services.CheckInService, entityName string) *CheckIn
 
 func (h *CheckInHandler) NewCheckIn(c *fiber.Ctx) error {
 	var data dto.CheckInPayload
-
 	if err := parseBody(c, &data); err != nil {
 		return Fail(c, fiber.StatusUnprocessableEntity, err.Error())
 	}
@@ -35,8 +33,9 @@ func (h *CheckInHandler) NewCheckIn(c *fiber.Ctx) error {
 		return Fail(c, fiber.StatusUnauthorized, models.ErrNotLogin.Error())
 	}
 
-	// UserID selalu mengikuti akun yang sedang login.
-	data.UserID = user.ID
+	if user.Role != "admin" || data.UserID == uuid.Nil {
+		data.UserID = user.ID
+	}
 
 	chk, err := h.svc.CreateCheckIn(data)
 	if err != nil {
@@ -65,12 +64,10 @@ func (h *CheckInHandler) GetCheckInByID(c *fiber.Ctx) error {
 	if err != nil {
 		return handleError(c, err)
 	}
-
 	chk, err := h.svc.GetCheckInByID(id)
 	if err != nil {
 		return handleError(c, err)
 	}
-
 	return Success(c, fiber.StatusOK, h.msg.IndexSuccess(id), chk, nil)
 }
 
@@ -84,7 +81,6 @@ func (h *CheckInHandler) GetMyCheckIn(c *fiber.Ctx) error {
 	if user == nil {
 		return Fail(c, fiber.StatusUnauthorized, models.ErrNotLogin.Error())
 	}
-
 	chk, meta, err := h.svc.GetMyCheckIn(user.ID, *params)
 	if err != nil {
 		return handleError(c, err)

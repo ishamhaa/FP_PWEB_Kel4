@@ -1,4 +1,3 @@
-
 package repositories
 
 import (
@@ -27,13 +26,12 @@ func (r *UserRepo) Create(u *entities.User) error {
 func (r *UserRepo) FindAll(limit, page int) ([]entities.User, int64, error) {
 	users := []entities.User{}
 	var total int64
-
-	err := r.db.Model(&entities.User{}).Count(&total).Error
-	if err != nil {
+	if err := r.db.Model(&entities.User{}).Count(&total).Error; err != nil {
 		return nil, 0, err
 	}
 
-	err = r.db.Order("id DESC").
+	err := r.db.
+		Order("created_at DESC").
 		Limit(limit).
 		Offset(utils.GetOffset(limit, page)).
 		Find(&users).Error
@@ -79,13 +77,11 @@ func (r *UserRepo) FindByEmailOrUsername(identity string) (*entities.User, error
 
 func (r *UserRepo) Replace(id uuid.UUID, data *entities.User) (*entities.User, error) {
 	var user entities.User
-
 	resp := r.db.Model(&user).
 		Clauses(clause.Returning{}).
 		Where("id = ?", id).
 		Omit("id", "created_at").
 		Updates(data)
-
 	if resp.Error != nil {
 		return nil, resp.Error
 	}
@@ -99,9 +95,14 @@ func (r *UserRepo) Replace(id uuid.UUID, data *entities.User) (*entities.User, e
 
 func (r *UserRepo) Delete(id uuid.UUID) (*entities.User, error) {
 	var user entities.User
+	if err := r.db.First(&user, "id = ?", id).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, models.ErrNotFound
+		}
+		return nil, err
+	}
 
-	resp := r.db.Clauses(clause.Returning{}).Delete(&user, id)
-
+	resp := r.db.Delete(&user)
 	if resp.Error != nil {
 		return nil, resp.Error
 	}

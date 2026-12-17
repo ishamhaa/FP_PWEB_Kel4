@@ -1,4 +1,3 @@
-
 package main
 
 import (
@@ -58,7 +57,7 @@ func main() {
 			"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
 			"font-src 'self' https://fonts.gstatic.com; " +
 			"img-src 'self' https: data:; " +
-			"connect-src 'self' https://app.sandbox.midtrans.com https://cdn.jsdelivr.net https://open.er-api.com; " +
+			"connect-src 'self' https://app.sandbox.midtrans.com https://cdn.jsdelivr.net; " +
 			"frame-src https://app.sandbox.midtrans.com; " +
 			"form-action 'self' https://app.sandbox.midtrans.com; " +
 			"base-uri 'self'",
@@ -76,18 +75,15 @@ func main() {
 	us := services.NewUserService(ur, cfg)
 	uh := handlers.NewUserHandler(us, !cfg.App.Debug, "user")
 
-	// Rooms
-	rr := repositories.NewRoomRepo(db)
-	rs := services.NewRoomService(rr)
-	rh := handlers.NewRoomHandler(rs, "rooms")
-
-	// Categories
+	// categories
 	cr := repositories.NewCategoryRepo(db)
 	cs := services.NewCategoryService(cr)
 	ch := handlers.NewCategoryHandler(cs, "categories")
 
-	// Weather
-	wh := handlers.NewWeatherHandler()
+	// rooms
+	rr := repositories.NewRoomRepo(db)
+	rs := services.NewRoomService(rr, cr)
+	rh := handlers.NewRoomHandler(rs, "rooms")
 
 	// Payments
 	pr := repositories.NewPaymentRepo(db)
@@ -105,7 +101,7 @@ func main() {
 	cor := repositories.NewCheckOutRepo(db)
 	cos := services.NewCheckOutService(cor)
 	coh := handlers.NewCheckOutHandler(cos, "check-out")
-
+	wh := handlers.NewWeatherHandler()
 	routes.RegisterViewRoutes(app, cfg, us, uh)
 	routes.RegisterAPIRoutes(app, uh, rh, ch, ph, cih, coh, wh, us, cfg)
 

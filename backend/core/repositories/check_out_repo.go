@@ -1,4 +1,3 @@
-
 package repositories
 
 import (
@@ -48,83 +47,51 @@ func (r *CheckOutRepo) CreateForUser(
 		}
 
 		if room.RoomStatus != "occupied" {
-			return fmt.Errorf(
-				"%w: room is not occupied",
-				models.ErrInvalidParams("id"),
-			)
+			return fmt.Errorf("%w: room is not occupied", models.ErrBadRequest)
 		}
 
-		// Cari check-in terakhir milik pengguna dengan pembayaran sukses.
 		var checkin entities.CheckIn
 		if err := tx.
 			Joins("JOIN payments ON payments.id = check_ins.payment_id AND payments.deleted_at IS NULL").
-			Where(
-				"check_ins.user_id = ? AND check_ins.room_id = ? AND payments.status = ?",
-				userID,
-				roomID,
-				"success",
-			).
+			Where("check_ins.user_id = ? AND check_ins.room_id = ? AND payments.status = ?", userID, roomID, "success").
 			Order("check_ins.created_at DESC").
 			First(&checkin).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return fmt.Errorf(
-					"%w: paid check-in not found for this user and room",
-					models.ErrNotFound,
-				)
+				return fmt.Errorf("%w: paid check-in not found for this user and room", models.ErrNotFound)
 			}
 			return err
 		}
 
-		// Pastikan check-in tersebut belum pernah di-check-out.
 		var existingCheckout entities.CheckOut
-		err := tx.Where(
-			"rooms_id = ? AND created_at >= ?",
-			roomID,
-			checkin.CreatedAt,
-		).First(&existingCheckout).Error
-
+		err := tx.Where("rooms_id = ? AND created_at >= ?", roomID, checkin.CreatedAt).
+			First(&existingCheckout).Error
 		if err == nil {
-			return fmt.Errorf(
-				"%w: this reservation has already been checked out",
-				models.ErrDuplicate,
-			)
+			return fmt.Errorf("%w: this reservation has already been checked out", models.ErrDuplicate)
 		}
-
 		if !errors.Is(err, gorm.ErrRecordNotFound) {
 			return err
 		}
 
-		// Hitung keterlambatan berdasarkan durasi reservasi.
-		dueDate := checkin.CreatedAt.AddDate(
-			0,
-			0,
-			checkin.ReservationDuration,
-		)
-
+		dueDate := checkin.CreatedAt.AddDate(0, 0, checkin.ReservationDuration)
 		now := time.Now()
 		daysLate := 0
-
 		if now.After(dueDate) {
 			daysLate = int(math.Ceil(now.Sub(dueDate).Hours() / 24))
 		}
 
 		finalNote := note
-
 		if daysLate > 0 {
 			base := ""
-
 			if note != nil {
 				base = strings.TrimSpace(*note)
 			}
-
 			if !strings.HasSuffix(base, "(terlambat)") {
 				if base == "" {
 					base = "(terlambat)"
 				} else {
-					base += " (terlambat)"
+					base = base + " (terlambat)"
 				}
 			}
-
 			finalNote = &base
 		}
 
@@ -138,9 +105,7 @@ func (r *CheckOutRepo) CreateForUser(
 			return err
 		}
 
-		// Kamar kembali tersedia setelah checkout berhasil.
-		if err := tx.Model(&room).
-			Update("room_status", "available").Error; err != nil {
+		if err := tx.Model(&room).Update("room_status", "available").Error; err != nil {
 			return err
 		}
 
@@ -156,72 +121,54 @@ func (r *CheckOutRepo) CreateForUser(
 
 func (r *CheckOutRepo) FindByID(id uuid.UUID) (*entities.CheckOut, error) {
 	var checkout entities.CheckOut
-
 	err := r.db.
 		Where("id = ?", id).
 		Preload("Room").
 		Preload("Room.Category").
 		First(&checkout).Error
-
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, models.ErrNotFound
 		}
 		return nil, err
 	}
-
 	return &checkout, nil
 }
 
-// FindByIDForUser hanya mengembalikan checkout yang berasal dari check-in terakhir pengguna tersebut.
-func (r *CheckOutRepo) FindByIDForUser(
-	id uuid.UUID,
-	userID uuid.UUID,
-) (*entities.CheckOut, error) {
+func (r *CheckOutRepo) FindByIDForUser(id, userID uuid.UUID) (*entities.CheckOut, error) {
 	var checkout entities.CheckOut
-
 	err := r.db.
 		Where("check_outs.id = ?", id).
 		Where(`(
-			SELECT ci.user_id
-			FROM check_ins ci
+			SELECT ci.user_id FROM check_ins ci
 			WHERE ci.room_id = check_outs.rooms_id
-				AND ci.created_at <= check_outs.created_at
-				AND ci.deleted_at IS NULL
+			  AND ci.created_at <= check_outs.created_at
+			  AND ci.deleted_at IS NULL
 			ORDER BY ci.created_at DESC
 			LIMIT 1
 		) = ?`, userID).
 		Preload("Room").
 		Preload("Room.Category").
 		First(&checkout).Error
-
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, models.ErrNotFound
 		}
 		return nil, err
 	}
-
 	return &checkout, nil
 }
 
-// FindByUserID mengambil riwayat checkout milik pengguna yang sedang login.
-func (r *CheckOutRepo) FindByUserID(
-	userID uuid.UUID,
-	limit int,
-	page int,
-	category string,
-) ([]entities.CheckOut, int64, error) {
+func (r *CheckOutRepo) FindByUserID(userID uuid.UUID, limit, page int, category string) ([]entities.CheckOut, int64, error) {
 	checkouts := []entities.CheckOut{}
 	var total int64
 
 	query := r.db.Model(&entities.CheckOut{}).
 		Where(`(
-			SELECT ci.user_id
-			FROM check_ins ci
+			SELECT ci.user_id FROM check_ins ci
 			WHERE ci.room_id = check_outs.rooms_id
-				AND ci.created_at <= check_outs.created_at
-				AND ci.deleted_at IS NULL
+			  AND ci.created_at <= check_outs.created_at
+			  AND ci.deleted_at IS NULL
 			ORDER BY ci.created_at DESC
 			LIMIT 1
 		) = ?`, userID)
@@ -245,7 +192,6 @@ func (r *CheckOutRepo) FindByUserID(
 		Preload("Room").
 		Preload("Room.Category").
 		Find(&checkouts).Error
-
 	if err != nil {
 		return nil, 0, err
 	}
@@ -253,17 +199,11 @@ func (r *CheckOutRepo) FindByUserID(
 	return checkouts, total, nil
 }
 
-// FindAll mengambil seluruh data checkout untuk admin.
-func (r *CheckOutRepo) FindAll(
-	limit int,
-	page int,
-	category string,
-) ([]entities.CheckOut, int64, error) {
+func (r *CheckOutRepo) FindAll(limit, page int, category string) ([]entities.CheckOut, int64, error) {
 	checkouts := []entities.CheckOut{}
 	var total int64
 
 	query := r.db.Model(&entities.CheckOut{})
-
 	if category != "" {
 		query = query.
 			Joins("JOIN rooms ON rooms.id = check_outs.rooms_id AND rooms.deleted_at IS NULL").
@@ -283,7 +223,6 @@ func (r *CheckOutRepo) FindAll(
 		Preload("Room").
 		Preload("Room.Category").
 		Find(&checkouts).Error
-
 	if err != nil {
 		return nil, 0, err
 	}
@@ -291,10 +230,8 @@ func (r *CheckOutRepo) FindAll(
 	return checkouts, total, nil
 }
 
-// Delete menghapus data checkout untuk kebutuhan admin.
 func (r *CheckOutRepo) Delete(id uuid.UUID) (*entities.CheckOut, error) {
 	var checkout entities.CheckOut
-
 	if err := r.db.
 		Preload("Room").
 		Preload("Room.Category").
@@ -305,15 +242,12 @@ func (r *CheckOutRepo) Delete(id uuid.UUID) (*entities.CheckOut, error) {
 		return nil, err
 	}
 
-	result := r.db.Delete(&checkout)
-
-	if result.Error != nil {
-		return nil, result.Error
+	resp := r.db.Delete(&checkout)
+	if resp.Error != nil {
+		return nil, resp.Error
 	}
-
-	if result.RowsAffected == 0 {
+	if resp.RowsAffected == 0 {
 		return nil, models.ErrNotFound
 	}
-
 	return &checkout, nil
 }

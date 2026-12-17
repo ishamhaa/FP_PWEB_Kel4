@@ -1,31 +1,20 @@
-
 (() => {
-  "use strict";
-
   const form = document.querySelector("[data-account-form]");
   const alertBox = document.querySelector("[data-account-alert]");
   const alertText = document.querySelector("[data-account-alert-text]");
   const saveBtn = document.querySelector("[data-save-btn]");
   const deleteBtn = document.querySelector("[data-delete-account]");
 
-  if (!form || !window.currentUser?.id) return;
-
-  function showAlert(message, type = "error") {
+  function showAlert(msg, type = "error") {
     alertBox.hidden = false;
-    alertBox.className =
-      type === "success"
-        ? "alert alert--success"
-        : "alert alert--error";
-
-    alertText.textContent = message;
+    alertBox.className = `alert ${type === "success" ? "alert--success" : "alert--error"}`;
+    alertText.textContent = msg;
   }
 
-  if (window.initPasswordToggles) {
-    window.initPasswordToggles(form);
-  }
+  if (window.initPasswordToggles) window.initPasswordToggles(form);
 
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
     alertBox.hidden = true;
     saveBtn.disabled = true;
 
@@ -34,23 +23,15 @@
       email: form.email.value.trim(),
       no_telp: form.no_telp.value.trim(),
     };
-
-    const password = form.password.value.trim();
-
-    if (password) {
-      payload.password = password;
-    }
+    const pwd = form.password.value.trim();
+    if (pwd) payload.password = pwd;
 
     try {
-      await window.api.put(
-        `/users/${window.currentUser.id}`,
-        payload,
-      );
-
+      await window.api.put(`/users/${window.currentUser.id}`, payload);
       showAlert("Profil berhasil diperbarui.", "success");
       form.password.value = "";
-    } catch (error) {
-      showAlert(window.getApiErrorMessage(error));
+    } catch (err) {
+      showAlert(window.getApiErrorMessage(err));
     } finally {
       saveBtn.disabled = false;
     }
@@ -58,23 +39,13 @@
 
   if (deleteBtn) {
     deleteBtn.addEventListener("click", async () => {
-      const confirmed = window.confirm(
-        "Yakin ingin menghapus akun Anda secara permanen?",
-      );
-
-      if (!confirmed) return;
-
-      deleteBtn.disabled = true;
-
+      if (!window.confirm("Yakin ingin menghapus akun Anda secara permanen?"))
+        return;
       try {
-        await window.api.delete(
-          `/users/${window.currentUser.id}`,
-        );
-
+        await window.api.delete(`/users/${window.currentUser.id}`);
         window.location.assign("/login");
-      } catch (error) {
-        showAlert(window.getApiErrorMessage(error));
-        deleteBtn.disabled = false;
+      } catch (err) {
+        showAlert(window.getApiErrorMessage(err));
       }
     });
   }

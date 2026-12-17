@@ -1,4 +1,3 @@
-
 package handlers
 
 import (
@@ -29,7 +28,6 @@ func NewCheckOutHandler(
 // NewCheckOut membuat checkout untuk pengguna yang sedang login.
 func (h *CheckOutHandler) NewCheckOut(c *fiber.Ctx) error {
 	var data dto.CheckOutPayload
-
 	if err := parseBody(c, &data); err != nil {
 		return Fail(
 			c,
@@ -39,6 +37,9 @@ func (h *CheckOutHandler) NewCheckOut(c *fiber.Ctx) error {
 	}
 
 	user := GetUserFromLocals(c)
+	if user == nil {
+		return Fail(c, fiber.StatusUnauthorized, models.ErrNotLogin.Error())
+	}
 
 	if user == nil {
 		return Fail(
@@ -53,13 +54,7 @@ func (h *CheckOutHandler) NewCheckOut(c *fiber.Ctx) error {
 		return handleError(c, err)
 	}
 
-	return Success(
-		c,
-		fiber.StatusCreated,
-		h.msg.CreateSuccess(),
-		checkout,
-		nil,
-	)
+	return Success(c, fiber.StatusCreated, h.msg.CreateSuccess(), checkout, nil)
 }
 
 // GetAllCheckOut mengambil seluruh data checkout untuk admin.
@@ -74,118 +69,63 @@ func (h *CheckOutHandler) GetAllCheckOut(c *fiber.Ctx) error {
 		return handleError(c, err)
 	}
 
-	return Success(
-		c,
-		fiber.StatusOK,
-		h.msg.IndexSuccess(uuid.Nil),
-		checkouts,
-		meta,
-	)
+	return Success(c, fiber.StatusOK, h.msg.IndexSuccess(uuid.Nil), checkouts, meta)
 }
 
-// GetMyCheckOut mengambil riwayat checkout milik pengguna.
 func (h *CheckOutHandler) GetMyCheckOut(c *fiber.Ctx) error {
 	params, err := ParseQueryParam[dto.RoomQueryParams](c)
 	if err != nil {
 		return handleError(c, err)
 	}
-
 	user := GetUserFromLocals(c)
-
 	if user == nil {
-		return Fail(
-			c,
-			fiber.StatusUnauthorized,
-			models.ErrNotLogin.Error(),
-		)
+		return Fail(c, fiber.StatusUnauthorized, models.ErrNotLogin.Error())
 	}
 
-	checkouts, meta, err := h.svc.GetMyCheckOut(
-		user.ID,
-		*params,
-	)
+	checkouts, meta, err := h.svc.GetMyCheckOut(user.ID, *params)
 	if err != nil {
 		return handleError(c, err)
 	}
 
-	return Success(
-		c,
-		fiber.StatusOK,
-		h.msg.IndexSuccess(uuid.Nil),
-		checkouts,
-		meta,
-	)
+	return Success(c, fiber.StatusOK, h.msg.IndexSuccess(uuid.Nil), checkouts, meta)
 }
 
-// GetCheckOutByID mengambil detail checkout untuk admin.
 func (h *CheckOutHandler) GetCheckOutByID(c *fiber.Ctx) error {
 	id, err := ParseIDQueryParam(c)
 	if err != nil {
 		return handleError(c, err)
 	}
-
 	checkout, err := h.svc.GetCheckOutByID(id)
 	if err != nil {
 		return handleError(c, err)
 	}
-
-	return Success(
-		c,
-		fiber.StatusOK,
-		h.msg.IndexSuccess(id),
-		checkout,
-		nil,
-	)
+	return Success(c, fiber.StatusOK, h.msg.IndexSuccess(id), checkout, nil)
 }
 
-// GetMyCheckOutByID mengambil detail checkout milik pengguna.
 func (h *CheckOutHandler) GetMyCheckOutByID(c *fiber.Ctx) error {
 	id, err := ParseIDQueryParam(c)
 	if err != nil {
 		return handleError(c, err)
 	}
-
 	user := GetUserFromLocals(c)
-
 	if user == nil {
-		return Fail(
-			c,
-			fiber.StatusUnauthorized,
-			models.ErrNotLogin.Error(),
-		)
+		return Fail(c, fiber.StatusUnauthorized, models.ErrNotLogin.Error())
 	}
-
 	checkout, err := h.svc.GetMyCheckOutByID(id, user.ID)
 	if err != nil {
 		return handleError(c, err)
 	}
-
-	return Success(
-		c,
-		fiber.StatusOK,
-		h.msg.IndexSuccess(id),
-		checkout,
-		nil,
-	)
+	return Success(c, fiber.StatusOK, h.msg.IndexSuccess(id), checkout, nil)
 }
 
-// DeleteCheckOut menghapus data checkout untuk admin.
 func (h *CheckOutHandler) DeleteCheckOut(c *fiber.Ctx) error {
 	id, err := ParseIDQueryParam(c)
 	if err != nil {
 		return handleError(c, err)
 	}
-
 	checkout, err := h.svc.DeleteCheckOut(id)
 	if err != nil {
 		return handleError(c, err)
 	}
-
-	return Success(
-		c,
-		fiber.StatusOK,
-		h.msg.DeleteSuccess(id),
-		checkout,
-		nil,
-	)
+	return Success(c, fiber.StatusOK, h.msg.DeleteSuccess(id), checkout, nil)
 }

@@ -1,267 +1,240 @@
-
-<!-- Route: GET /admin -->
-<script defer src="/static/js/pages/admin/admin.js"></script>
+<link rel="stylesheet" href="/static/css/pages/rooms/rooms.css" />
 <link rel="stylesheet" href="/static/css/pages/admin/admin.css" />
+<script defer src="/static/js/pages/admin/admin.js"></script>
 
 <div data-navbar></div>
 
 <main id="konten" class="admin section">
   <div class="shell">
-    <header class="admin__head">
-      <p class="eyebrow">Dashboard admin</p>
-      <h1 class="heading">Halo, {{ .Username }}.</h1>
-      <p class="lead">Anda masuk sebagai administrator CheckInly.</p>
+    <header style="margin-bottom: 32px">
+      <p class="eyebrow">Dashboard Admin</p>
+      <h1 class="heading">Panel Manajemen CheckInly</h1>
+      <p class="lead">
+        Masuk sebagai <strong>{{ .Username }}</strong> (Administrator)
+      </p>
     </header>
 
-    <dl class="admin__info">
-      <div>
-        <dt>Username</dt>
-        <dd>{{ .Username }}</dd>
-      </div>
-      <div>
-        <dt>Email</dt>
-        <dd>{{ .UserEmail }}</dd>
-      </div>
-      <div>
-        <dt>Nomor telepon</dt>
-        <dd>{{ .UserNoTelp }}</dd>
-      </div>
-      <div>
-        <dt>Peran</dt>
-        <dd>Administrator</dd>
-      </div>
-      <div id="cuaca-hotel">
-        <dt>Cuaca saat ini</dt>
-        <dd>Memuat...</dd>
-      </div>
-    </dl>
+    <div class="admin__layout">
+      <aside class="admin__sidebar" aria-label="Menu Admin">
+        <a class="admin__nav-link" href="#hotel" data-hash-link="hotel"
+          >Tentang Hotel</a
+        >
+        <a class="admin__nav-link" href="#rooms" data-hash-link="rooms"
+          >Kamar</a
+        >
+        <a
+          class="admin__nav-link"
+          href="#categories"
+          data-hash-link="categories"
+          >Kategori</a
+        >
+        <a class="admin__nav-link" href="#users" data-hash-link="users"
+          >Pengguna</a
+        >
+        <a class="admin__nav-link" href="#check-ins" data-hash-link="check-ins"
+          >Check-In</a
+        >
+        <a
+          class="admin__nav-link"
+          href="#check-outs"
+          data-hash-link="check-outs"
+          >Check-Out</a
+        >
+        <a class="admin__nav-link" href="#payments" data-hash-link="payments"
+          >Pembayaran</a
+        >
+        <a class="admin__nav-link" href="#account" data-hash-link="account"
+          >Akun Admin</a
+        >
+      </aside>
 
-    <!-- ==================== KATEGORI KAMAR ==================== -->
-    <section class="admin__panel" id="kategori-panel">
-      <div>
-        <p class="eyebrow">Kelola data</p>
-        <h2 class="heading heading--sm">Kategori Kamar</h2>
-      </div>
-
-      <form id="form-kategori" class="kategori-form" novalidate>
-        <div class="field">
-          <label class="field__label" for="kategori-name">
-            Nama kategori
-          </label>
-          <input
-            class="input"
-            id="kategori-name"
-            name="name"
-            type="text"
-            required
-            maxlength="200"
-          />
+      <section class="admin__card" data-admin-content>
+        <div class="admin__toolbar">
+          <div>
+            <h2 style="font-size: 22px; font-weight: 800" data-section-title>
+              Tentang Hotel
+            </h2>
+          </div>
+          <div class="admin__controls">
+            <div class="admin__limit" data-limit-wrap>
+              <label for="limit-select">Baris:</label>
+              <select id="limit-select" class="input" data-limit-select>
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+              </select>
+            </div>
+            <a
+              class="button button--primary"
+              href="/admin/room/new"
+              data-create-cta
+              hidden
+            >
+              + Tambah
+            </a>
+          </div>
         </div>
 
-        <div class="field">
-          <label class="field__label" for="kategori-description">
-            Deskripsi
-          </label>
-          <input
-            class="input"
-            id="kategori-description"
-            name="description"
-            type="text"
-            required
-          />
+        <div
+          class="alert"
+          data-admin-alert
+          role="alert"
+          hidden
+          style="margin-bottom: 20px"
+        >
+          <p data-admin-alert-text></p>
         </div>
 
-        <button class="button button--primary" type="submit">
-          Tambah Kategori
-        </button>
-      </form>
-
-      <p
-        id="kategori-form-error"
-        class="field__error"
-        role="alert"
-        hidden
-      ></p>
-
-      <table class="kategori-table">
-        <thead>
-          <tr>
-            <th>Nama</th>
-            <th>Deskripsi</th>
-            <th>Aksi</th>
-          </tr>
-        </thead>
-
-        <tbody id="kategori-tbody">
-          <tr>
-            <td colspan="3">Memuat...</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-
-    <!-- ==================== KELOLA KAMAR ==================== -->
-    <section class="admin__panel" id="room-panel">
-      <div>
-        <p class="eyebrow">Kelola data</p>
-        <h2 class="heading heading--sm">Kamar</h2>
-      </div>
-
-      <form id="form-room" class="kategori-form" novalidate>
-        <div class="field">
-          <label class="field__label" for="room-number">
-            Nomor kamar
-          </label>
-          <input
-            class="input"
-            id="room-number"
-            name="room_number"
-            type="number"
-            min="1"
-            required
-          />
+        <div class="table-wrap" data-table-wrap>
+          <table class="admin-table">
+            <thead data-table-head></thead>
+            <tbody data-table-body></tbody>
+          </table>
+        </div>
+        
+                <div data-hotel-panel hidden>
+          <div class="hotel-stats">
+            <div class="hotel-stat">
+              <p class="hotel-stat__label">Total Kamar</p>
+              <p class="hotel-stat__value" data-hotel-rooms>…</p>
+            </div>
+            <div class="hotel-stat">
+              <p class="hotel-stat__label">Total Check-In</p>
+              <p class="hotel-stat__value" data-hotel-checkins>…</p>
+            </div>
+            <div class="hotel-stat">
+              <p class="hotel-stat__label">Total Check-Out</p>
+              <p class="hotel-stat__value" data-hotel-checkouts>…</p>
+            </div>
+            <div class="hotel-stat">
+              <p class="hotel-stat__label">Cuaca Jakarta Pusat</p>
+              <p class="hotel-stat__value hotel-stat__value--sm" data-hotel-weather>…</p>
+              <p class="hotel-stat__label" data-hotel-wind></p>
+            </div>
+          </div>
         </div>
 
-        <div class="field">
-          <label class="field__label" for="room-category">
-            Kategori
-          </label>
-          <select
-            class="input"
-            id="room-category"
-            name="category_id"
-            required
-          >
-            <option value="">Pilih kategori</option>
-          </select>
+
+        <div data-account-panel hidden>
+          <form class="admin-form" data-admin-account-form novalidate>
+            <div class="field">
+              <label class="field__label" for="adm-username">Username</label>
+              <input
+                class="input"
+                id="adm-username"
+                name="username"
+                type="text"
+                required
+                minlength="3"
+                maxlength="32"
+                value="{{ .Username }}"
+              />
+            </div>
+            <div class="field">
+              <label class="field__label" for="adm-email">Email</label>
+              <input
+                class="input"
+                id="adm-email"
+                name="email"
+                type="email"
+                required
+                value="{{ .UserEmail }}"
+              />
+            </div>
+            <div class="field">
+              <label class="field__label" for="adm-telp">Nomor Telepon</label>
+              <input
+                class="input"
+                id="adm-telp"
+                name="no_telp"
+                type="tel"
+                required
+                minlength="8"
+                maxlength="20"
+                value="{{ .UserNoTelp }}"
+              />
+            </div>
+            <div class="field">
+              <label class="field__label" for="adm-password"
+                >Kata Sandi Baru (Opsional)</label
+              >
+              <div class="field__control">
+                <input
+                  class="input input--with-action"
+                  id="adm-password"
+                  name="password"
+                  type="password"
+                  autocomplete="new-password"
+                  minlength="8"
+                  placeholder="Kosongkan jika tidak mengubah kata sandi"
+                />
+                <button
+                  class="input-action"
+                  type="button"
+                  data-password-toggle="adm-password"
+                  aria-label="Tampilkan kata sandi"
+                  aria-pressed="false"
+                >
+                  <svg
+                    data-eye-open
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M2.75 12s3.25-6 9.25-6 9.25 6 9.25 6-3.25 6-9.25 6-9.25-6-9.25-6Z"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    />
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="2.5"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                    />
+                  </svg>
+                  <svg
+                    data-eye-closed
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                    hidden
+                  >
+                    <path
+                      d="m3 3 18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c6 0 9.25 6 9.25 6a15.8 15.8 0 0 1-3.1 3.7M6.2 6.3C3.9 7.8 2.75 12 2.75 12s3.25 6 9.25 6c1.2 0 2.3-.25 3.3-.65"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </form>
         </div>
 
-        <div class="field">
-          <label class="field__label" for="room-status">
-            Status
-          </label>
-          <select
-            class="input"
-            id="room-status"
-            name="room_status"
-            required
-          >
-            <option value="available">available</option>
-            <option value="occupied">occupied</option>
-            <option value="maintenance">maintenance</option>
-          </select>
+        <div class="pagination" data-pagination hidden>
+          <p class="pagination__info" data-pagination-info></p>
+          <div class="pagination__controls">
+            <button
+              class="button button--secondary"
+              type="button"
+              data-prev-page
+            >
+              Sebelumnya
+            </button>
+            <button
+              class="button button--secondary"
+              type="button"
+              data-next-page
+            >
+              Berikutnya
+            </button>
+          </div>
         </div>
-
-        <div class="field">
-          <label class="field__label" for="room-price">
-            Harga per malam
-          </label>
-          <input
-            class="input"
-            id="room-price"
-            name="price_per_day"
-            type="number"
-            min="0"
-            required
-          />
-        </div>
-
-        <div class="field">
-          <label class="field__label" for="room-description">
-            Deskripsi
-          </label>
-          <input
-            class="input"
-            id="room-description"
-            name="description"
-            type="text"
-            required
-          />
-        </div>
-
-        <div class="field">
-          <label class="field__label" for="room-thumbnail">
-            URL foto (opsional)
-          </label>
-          <input
-            class="input"
-            id="room-thumbnail"
-            name="thumbnail_url"
-            type="url"
-            placeholder="https://..."
-          />
-        </div>
-
-        <button class="button button--primary" type="submit">
-          Tambah Kamar
-        </button>
-      </form>
-
-      <p
-        id="room-form-error"
-        class="field__error"
-        role="alert"
-        hidden
-      ></p>
-
-      <table class="kategori-table">
-        <thead>
-          <tr>
-            <th>No. Kamar</th>
-            <th>Kategori</th>
-            <th>Status</th>
-            <th>Harga</th>
-            <th>Aksi</th>
-          </tr>
-        </thead>
-
-        <tbody id="room-tbody">
-          <tr>
-            <td colspan="5">Memuat...</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-
-    <!-- ==================== KELOLA PENGGUNA ==================== -->
-    <section class="admin__panel" id="user-panel">
-      <div>
-        <p class="eyebrow">Kelola data</p>
-        <h2 class="heading heading--sm">Pengguna</h2>
-        <p class="lead">
-          Kelola akun tamu, kasir, dan administrator.
-        </p>
-      </div>
-
-      <div style="margin-bottom: 20px">
-        <a class="button button--primary" href="/admin/user/new">
-          Tambah Pengguna
-        </a>
-      </div>
-
-      <table class="kategori-table">
-        <thead>
-          <tr>
-            <th>Username</th>
-            <th>Email</th>
-            <th>Nomor Telepon</th>
-            <th>Peran</th>
-            <th>Aksi</th>
-          </tr>
-        </thead>
-
-        <tbody id="user-tbody">
-          <tr>
-            <td colspan="5">Memuat...</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-
-    <div class="admin__note">
-      <a class="button button--secondary" href="/">
-        Kembali ke beranda
-      </a>
+      </section>
     </div>
   </div>
 </main>

@@ -1,4 +1,3 @@
-
 <link rel="stylesheet" href="/static/css/pages/rooms/rooms.css" />
 <link rel="stylesheet" href="/static/css/pages/reservations/reservations.css" />
 <script defer src="/static/js/pages/reservations/check-out-detail.js"></script>
@@ -7,30 +6,19 @@
 
 <main id="konten" class="section" data-checkout-id="{{ .CheckOutID }}">
   <div class="shell">
-    <a class="breadcrumb" href="/my-reservation">
-      ← Kembali ke Reservasi Saya
-    </a>
-
     <div class="alert alert--error" data-co-alert role="alert" hidden>
       <p data-co-alert-text></p>
     </div>
 
     <div class="detail-grid" data-co-container hidden>
       <div class="detail-media">
-        <img
-          data-co-img
-          src="/images/lobby-900.jpg"
-          alt="Foto kamar"
-        />
+        <img data-co-img src="/images/lobby-900.jpg" alt="Foto kamar" />
       </div>
 
       <div class="detail-card">
         <span class="badge" data-co-status-badge></span>
-
         <p class="eyebrow" style="margin-top: 16px" data-co-category></p>
-
         <h1 class="heading" data-co-title></h1>
-
         <p class="body-copy" style="margin-top: 12px" data-co-desc></p>
 
         <dl class="detail-meta" style="margin-top: 24px">
@@ -38,12 +26,10 @@
             <dt>Waktu Check-Out</dt>
             <dd data-co-date></dd>
           </div>
-
           <div>
             <dt>Keterlambatan</dt>
             <dd data-co-late></dd>
           </div>
-
           <div>
             <dt>Catatan Check-Out</dt>
             <dd data-co-note></dd>

@@ -1,18 +1,42 @@
-
 package maps
 
 import (
+	"time"
+
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models/dto"
 	"github.com/ahmadfakhrulbawani2-arch/go-fiber-fullstack-simplified-template/backend/core/models/entities"
 )
 
 func CheckInEntityToDto(e *entities.CheckIn) *dto.CheckInResponse {
+	if e == nil {
+		return nil
+	}
+	var deletedAt *time.Time
+	if e.DeletedAt.Valid {
+		deletedAt = &e.DeletedAt.Time
+	}
+
+	var userDto dto.UserServiceResponse
+	if u := UserEntityToDto(&e.User); u != nil {
+		userDto = *u
+	}
+
+	var roomDto dto.RoomResponse
+	if r := RoomEntityToDto(&e.Room); r != nil {
+		roomDto = *r
+	}
+
+	var paymentDto dto.PaymentResponse
+	if p := PaymentEntityToDto(&e.Payment); p != nil {
+		paymentDto = *p
+	}
+
 	return &dto.CheckInResponse{
 		BaseEntityDto: dto.BaseEntityDto{
 			ID:        e.ID,
 			CreatedAt: e.CreatedAt,
 			UpdatedAt: e.UpdatedAt,
-			DeletedAt: &e.DeletedAt.Time,
+			DeletedAt: deletedAt,
 		},
 		CheckInPayload: dto.CheckInPayload{
 			Name:                e.Name,
@@ -22,9 +46,9 @@ func CheckInEntityToDto(e *entities.CheckIn) *dto.CheckInResponse {
 			RoomID:              e.RoomID,
 			PaymentID:           e.PaymentID,
 		},
-		User:    *UserEntityToDto(&e.User),
-		Room:    *RoomEntityToDto(&e.Room),
-		Payment: *PaymentEntityToDto(&e.Payment),
+		User:    userDto,
+		Room:    roomDto,
+		Payment: paymentDto,
 	}
 }
 
