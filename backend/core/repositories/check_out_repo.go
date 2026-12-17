@@ -37,6 +37,7 @@ func (r *CheckOutRepo) CreateForUser(
 
 	err := r.db.Transaction(func(tx *gorm.DB) error {
 		var room entities.Room
+
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
 			First(&room, "id = ?", roomID).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {

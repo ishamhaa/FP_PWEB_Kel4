@@ -70,7 +70,7 @@ func main() {
 
 	db := database.Connect(cfg)
 
-	// user
+	// User
 	ur := repositories.NewUserRepo(db)
 	us := services.NewUserService(ur, cfg)
 	uh := handlers.NewUserHandler(us, !cfg.App.Debug, "user")
@@ -85,19 +85,19 @@ func main() {
 	rs := services.NewRoomService(rr, cr)
 	rh := handlers.NewRoomHandler(rs, "rooms")
 
-	// payments
+	// Payments
 	pr := repositories.NewPaymentRepo(db)
 	pm := integrations.NewPaymentMidtrans(pr)
 	ms := integrations.NewMidtransService(cfg, pm)
 	ps := services.NewPaymentService(pr, ms)
 	ph := handlers.NewPaymentHandler(ps, "payments", ms)
 
-	// check-in
+	// Check-in
 	cir := repositories.NewCheckInRepo(db)
 	cis := services.NewCheckInService(cir, rr, pr)
 	cih := handlers.NewCheckInHandler(cis, "check-in")
 
-	// check-out
+	// Check-out
 	cor := repositories.NewCheckOutRepo(db)
 	cos := services.NewCheckOutService(cor)
 	coh := handlers.NewCheckOutHandler(cos, "check-out")

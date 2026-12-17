@@ -47,23 +47,23 @@ func RegisterAPIRoutes(
 		v1.Put("/rooms/:id", middlewares.ApiRequireAdmin(us, cfg), rh.UpdateRoom)
 		v1.Delete("/rooms/:id", middlewares.ApiRequireAdmin(us, cfg), rh.DeleteRoom)
 
-		// categories
+		// Categories
 		v1.Get("/categories", ch.GetAllCategory)
 		v1.Get("/categories/:id", ch.GetCategoryByID)
 		v1.Post("/categories", middlewares.ApiRequireAdmin(us, cfg), ch.NewCategory)
 		v1.Put("/categories/:id", middlewares.ApiRequireAdmin(us, cfg), ch.UpdateCategory)
 		v1.Delete("/categories/:id", middlewares.ApiRequireAdmin(us, cfg), ch.DeleteCategory)
 
-		// weather
+		// Weather
 		v1.Get("/weather", wh.GetWeather)
 
-		// payments
+		// Payments
 		v1.Get("/payments", middlewares.ApiRequireAdmin(us, cfg), ph.GetAllPayment)
 		v1.Get("/payments/:id", middlewares.ApiRequireAdmin(us, cfg), ph.GetPaymentByID)
 		v1.Post("/payments", middlewares.ApiRequireUser(us, cfg), ph.NewPayment)
 		v1.Delete("/payments/:id", middlewares.ApiRequireAdmin(us, cfg), ph.DeletePayment)
 
-		// check-in
+		// Check-in
 		v1.Get("/my-check-ins", middlewares.ApiRequireUser(us, cfg), cih.GetMyCheckIn)
 		v1.Get("/my-check-ins/:id", middlewares.ApiRequireUser(us, cfg), cih.GetMyCheckInByID)
 		v1.Post("/my-check-ins", middlewares.ApiRequireUser(us, cfg), cih.NewCheckIn)

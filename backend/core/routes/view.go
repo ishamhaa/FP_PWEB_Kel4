@@ -27,6 +27,7 @@ func RegisterViewRoutes(
 ) {
 	fe := r.Group("/", middlewares.SetUserData(userService, cfg))
 	{
+		// API Playground
 		fe.Get("/api-playground", func(c *fiber.Ctx) error {
 			return c.Render(
 				"playground/api",

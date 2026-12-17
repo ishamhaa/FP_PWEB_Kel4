@@ -15,7 +15,11 @@ type CheckInHandler struct {
 }
 
 func NewCheckInHandler(svc *services.CheckInService, entityName string) *CheckInHandler {
-	return &CheckInHandler{svc: svc, msg: NewMessageFormatter(entityName), name: entityName}
+	return &CheckInHandler{
+		svc:  svc,
+		msg:  NewMessageFormatter(entityName),
+		name: entityName,
+	}
 }
 
 func (h *CheckInHandler) NewCheckIn(c *fiber.Ctx) error {
@@ -37,6 +41,7 @@ func (h *CheckInHandler) NewCheckIn(c *fiber.Ctx) error {
 	if err != nil {
 		return handleError(c, err)
 	}
+
 	return Success(c, fiber.StatusCreated, h.msg.CreateSuccess(), chk, nil)
 }
 
@@ -45,10 +50,12 @@ func (h *CheckInHandler) GetAllCheckIn(c *fiber.Ctx) error {
 	if err != nil {
 		return handleError(c, err)
 	}
+
 	chk, meta, err := h.svc.GetCheckIn(*params)
 	if err != nil {
 		return handleError(c, err)
 	}
+
 	return Success(c, fiber.StatusOK, h.msg.IndexSuccess(uuid.Nil), chk, meta)
 }
 
@@ -69,6 +76,7 @@ func (h *CheckInHandler) GetMyCheckIn(c *fiber.Ctx) error {
 	if err != nil {
 		return handleError(c, err)
 	}
+
 	user := GetUserFromLocals(c)
 	if user == nil {
 		return Fail(c, fiber.StatusUnauthorized, models.ErrNotLogin.Error())
@@ -77,7 +85,11 @@ func (h *CheckInHandler) GetMyCheckIn(c *fiber.Ctx) error {
 	if err != nil {
 		return handleError(c, err)
 	}
-	return Success(c, fiber.StatusOK, "fetched "+h.name+" with user id: "+user.ID.String()+" successfully", chk, meta)
+
+	message := "fetched " + h.name +
+		" with user id: " + user.ID.String() + " successfully"
+
+	return Success(c, fiber.StatusOK, message, chk, meta)
 }
 
 func (h *CheckInHandler) GetMyCheckInByID(c *fiber.Ctx) error {
@@ -85,14 +97,17 @@ func (h *CheckInHandler) GetMyCheckInByID(c *fiber.Ctx) error {
 	if err != nil {
 		return handleError(c, err)
 	}
+
 	user := GetUserFromLocals(c)
 	if user == nil {
 		return Fail(c, fiber.StatusUnauthorized, models.ErrNotLogin.Error())
 	}
+
 	chk, err := h.svc.GetMyCheckInByID(id, user.ID)
 	if err != nil {
 		return handleError(c, err)
 	}
+
 	return Success(c, fiber.StatusOK, h.msg.IndexSuccess(id), chk, nil)
 }
 
@@ -101,9 +116,11 @@ func (h *CheckInHandler) DeleteCheckIn(c *fiber.Ctx) error {
 	if err != nil {
 		return handleError(c, err)
 	}
+
 	chk, err := h.svc.DeleteCheckIn(id)
 	if err != nil {
 		return handleError(c, err)
 	}
+
 	return Success(c, fiber.StatusOK, h.msg.DeleteSuccess(id), chk, nil)
 }

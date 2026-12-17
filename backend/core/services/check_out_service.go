@@ -27,6 +27,7 @@ func (s *CheckOutService) CreateCheckOut(
 	return maps.CheckOutEntityToDto(checkout), nil
 }
 
+// GetCheckOut mengambil seluruh riwayat checkout untuk admin.
 func (s *CheckOutService) GetCheckOut(
 	params dto.RoomQueryParams,
 ) ([]dto.CheckOutResponse, *dto.MetaRepo, error) {

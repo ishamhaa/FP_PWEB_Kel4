@@ -14,7 +14,10 @@ type CheckOutHandler struct {
 	name string
 }
 
-func NewCheckOutHandler(svc *services.CheckOutService, entityName string) *CheckOutHandler {
+func NewCheckOutHandler(
+	svc *services.CheckOutService,
+	entityName string,
+) *CheckOutHandler {
 	return &CheckOutHandler{
 		svc:  svc,
 		msg:  NewMessageFormatter(entityName),
@@ -22,15 +25,28 @@ func NewCheckOutHandler(svc *services.CheckOutService, entityName string) *Check
 	}
 }
 
+// NewCheckOut membuat checkout untuk pengguna yang sedang login.
 func (h *CheckOutHandler) NewCheckOut(c *fiber.Ctx) error {
 	var data dto.CheckOutPayload
 	if err := parseBody(c, &data); err != nil {
-		return Fail(c, fiber.StatusUnprocessableEntity, err.Error())
+		return Fail(
+			c,
+			fiber.StatusUnprocessableEntity,
+			err.Error(),
+		)
 	}
 
 	user := GetUserFromLocals(c)
 	if user == nil {
 		return Fail(c, fiber.StatusUnauthorized, models.ErrNotLogin.Error())
+	}
+
+	if user == nil {
+		return Fail(
+			c,
+			fiber.StatusUnauthorized,
+			models.ErrNotLogin.Error(),
+		)
 	}
 
 	checkout, err := h.svc.CreateCheckOut(user.ID, data)
@@ -41,6 +57,7 @@ func (h *CheckOutHandler) NewCheckOut(c *fiber.Ctx) error {
 	return Success(c, fiber.StatusCreated, h.msg.CreateSuccess(), checkout, nil)
 }
 
+// GetAllCheckOut mengambil seluruh data checkout untuk admin.
 func (h *CheckOutHandler) GetAllCheckOut(c *fiber.Ctx) error {
 	params, err := ParseQueryParam[dto.RoomQueryParams](c)
 	if err != nil {

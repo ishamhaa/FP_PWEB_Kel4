@@ -83,8 +83,10 @@ func (r *CheckInRepo) FindByID(id uuid.UUID) (*entities.CheckIn, error) {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, models.ErrNotFound
 		}
+
 		return nil, err
 	}
+
 	return &checkin, nil
 }
 
@@ -134,8 +136,10 @@ func (r *CheckInRepo) Delete(id uuid.UUID) (*entities.CheckIn, error) {
 	if resp.Error != nil {
 		return nil, resp.Error
 	}
+
 	if resp.RowsAffected == 0 {
 		return nil, models.ErrNotFound
 	}
+
 	return &checkin, nil
 }

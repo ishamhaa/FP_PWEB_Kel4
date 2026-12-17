@@ -121,10 +121,13 @@ func (s *CheckInService) GetMyCheckInByID(id, userID uuid.UUID) (*dto.CheckInRes
 	return maps.CheckInEntityToDto(c), nil
 }
 
-func (s *CheckInService) DeleteCheckIn(id uuid.UUID) (*dto.CheckInResponse, error) {
-	checkin, err := s.repo.Delete(id)
+func (s *CheckInService) DeleteCheckIn(
+	id uuid.UUID,
+) (*dto.CheckInResponse, error) {
+	checkIn, err := s.repo.Delete(id)
 	if err != nil {
 		return nil, err
 	}
-	return maps.CheckInEntityToDto(checkin), nil
+
+	return maps.CheckInEntityToDto(checkIn), nil
 }
